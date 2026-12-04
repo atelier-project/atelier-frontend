@@ -22,4 +22,24 @@ npm run dev
 | `npm run preview` | 빌드 결과 로컬 확인 |
 
 앱 진입점은 `src/main.tsx`이고 Tailwind 테마 토큰은
-`src/index.css`에서 관리합니다. 초기 화면 구동에 필요한 환경변수는 없습니다.
+`src/assets/index.css`에서 관리합니다. 초기 화면 구동에 필요한 환경변수는 없습니다.
+
+공통 UI는 `src/components/ui/`의 shadcn/ui 컴포넌트를 사용합니다.
+기본 텍스트와 주요 버튼에는 `src/assets/index.css`의 `#1B1B1B` 토큰을 적용합니다.
+헤더와 푸터의 로고는 `public/brand/atelier-logo.png`에서 불러옵니다.
+
+### 타이포그래피
+
+기본 UI는 Pretendard Variable, 홈 Hero·전시 제목·에디토리얼 제목은 고운돋움을 사용합니다. 글꼴과 크기 토큰은 `src/assets/index.css`에 정의합니다.
+
+`public/fonts/fonts.css`는 글꼴 파일을 로컬에서 불러옵니다. Pretendard는 [v1.3.9 가변 웹폰트](https://github.com/orioncactus/pretendard/tree/v1.3.9/dist/web/variable)이며, 고운돋움은 [공식 저장소](https://github.com/yangheeryu/Gowun-Dodum)의 Regular(400) 굵기입니다. 두 글꼴의 SIL OFL 1.1과 저작권 고지는 각 글꼴 디렉터리의 `OFL.txt`에 포함했습니다.
+
+## v3 프로토타입
+
+메인 화면은 명화 배경, 이달의 전시, 통합 작품 탐색, 공통 그림 주제,
+작업실로 구성합니다. 작품 상세와 마이페이지는 해시 URL로 열 수 있습니다.
+
+- `src/services/catalog.ts`는 작품, 작가, 전시, 작업실의 샘플 데이터와 관계를 정의합니다.
+- `src/services/mock-api.ts`는 화면에서 호출하는 Mock 작업과 브라우저 저장을 담당합니다.
+- 기본 체험 계정은 정하루입니다. 로그아웃 후 체험 계정으로 다시 들어가거나 새 Mock 계정을 등록할 수 있습니다.
+- 회원과 작품 정보는 예시이며, 명화는 배경 슬라이드에 사용합니다. 작품과 작업실의 샘플 이미지는 `mock/`의 개별 작품을 웹용으로 변환한 `public/mock/` 파일을 사용합니다.

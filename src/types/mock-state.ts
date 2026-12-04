@@ -1,0 +1,22 @@
+import type { Artwork, Member } from './artwork'
+
+interface Entry {
+  id: string
+  authorId: string
+  text: string
+}
+
+export interface MockState {
+  works: Artwork[]
+  members: Member[]
+  userId: string | null
+  likes: Record<string, string[]>
+  comments: Record<string, Entry[]>
+  messages: Record<string, Entry[]>
+  joined: Record<string, string[]>
+  submissions: Record<string, { authorId: string; workId: string }[]>
+  transactions: { id: string; authorId: string; workId: string; price: number; type: '구매 요청' | '입찰'; date: string }[]
+  journal: Record<string, Entry[]>
+}
+
+export type MockChange = (state: MockState) => MockState
