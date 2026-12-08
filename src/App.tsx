@@ -7,8 +7,8 @@ import { studios } from '@/services/catalog'
 import type { Artwork } from '@/types/artwork'
 import { mockApi } from '@/services/mock-api'
 import type { MockChange } from '@/types/mock-state'
-import { Detail } from '@/components/SharedUI'
-import { ScreenSkeleton } from '@/components/Skeleton'
+import { DetailLayout } from '@/components/shared/DetailLayout'
+import { ScreenSkeleton } from '@/pages/ScreenSkeleton'
 
 const Home = lazy(() => import('@/pages/Home').then((module) => ({ default: module.Home })))
 const Works = lazy(() => import('@/pages/Works').then((module) => ({ default: module.Works })))
@@ -87,14 +87,14 @@ export function App() {
   switch (page) {
     case undefined: screen = <Home state={state} anchor={route} toggleLike={toggleLike} />; break
     case 'works': screen = <Works state={state} filter={id === 'community' || id === 'sale' || id === 'auction' ? id : 'all'} toggleLike={toggleLike} />; break
-    case 'artwork': screen = work ? <ArtworkDetail key={id} work={work} {...props} /> : <Detail title="작품을 찾을 수 없습니다" />; break
-    case 'compose': screen = !id || work ? <Compose key={id} work={work} {...props} /> : <Detail title="작품을 찾을 수 없습니다" />; break
+    case 'artwork': screen = work ? <ArtworkDetail key={id} work={work} {...props} /> : <DetailLayout title="작품을 찾을 수 없습니다" />; break
+    case 'compose': screen = !id || work ? <Compose key={id} work={work} {...props} /> : <DetailLayout title="작품을 찾을 수 없습니다" />; break
     case 'exhibition': screen = <Exhibition id={id} {...props} />; break
     case 'studio': screen = <Studio key={id} id={id} {...props} />; break
     case 'prompt': screen = <Prompt key={id} id={id} {...props} />; break
     case 'prompts': screen = <Prompt key="contest" id="contest" {...props} />; break
     case 'studios': {
-      screen = <Detail title="작업실" description="함께 그림을 그리고 서로의 작업을 나누는 모임이에요.">
+      screen = <DetailLayout title="작업실" description="함께 그림을 그리고 서로의 작업을 나누는 모임이에요.">
         <div className="feature-directory">
           {studios.map((studio) => (
             <a key={studio.id} href={'#/studio/' + studio.id}>
@@ -103,16 +103,16 @@ export function App() {
             </a>
           ))}
         </div>
-      </Detail>
+      </DetailLayout>
       break
     }
     case 'login':
     case 'signup': screen = <Auth key={page} signup={page === 'signup'} {...props} />; break
     case 'profile': screen = <Profile id={id} {...props} />; break
-    case 'me': screen = user ? <Profile id={user.id} tab={id} {...props} /> : <Detail title="마이페이지"><Button asChild><a href="#/login">로그인</a></Button></Detail>; break
+    case 'me': screen = user ? <Profile id={user.id} tab={id} {...props} /> : <DetailLayout title="마이페이지"><Button asChild><a href="#/login">로그인</a></Button></DetailLayout>; break
     case 'notice':
     case 'faq':
-    case 'terms': screen = <Detail title={info[page].title}>
+    case 'terms': screen = <DetailLayout title={info[page].title}>
       <Accordion type="multiple">
         {info[page].items.map(([title, description]) => (
           <AccordionItem key={title} value={title}>
@@ -121,8 +121,8 @@ export function App() {
           </AccordionItem>
         ))}
       </Accordion>
-    </Detail>; break
-    default: screen = <Detail title="페이지를 찾을 수 없습니다" />
+    </DetailLayout>; break
+    default: screen = <DetailLayout title="페이지를 찾을 수 없습니다" />
   }
 
   return (

@@ -6,27 +6,28 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { useState } from 'react'
-import { LoadingImage } from '@/components/LoadingImage'
-import { ContestEntries } from '@/components/ContestEntries'
+import { LoadingImage } from '@/components/shared/LoadingImage'
+import { ContestEntries } from '@/components/contest/ContestEntries'
 import { exhibitions, prompts, studios } from '@/services/catalog'
 import { koreanTime, won } from '@/utils/format'
-import { TextForm } from '@/components/TextForm'
-import { WorkGrid } from '@/components/WorkGrid'
+import { TextForm } from '@/components/shared/TextForm'
+import { WorkGrid } from '@/components/artwork/WorkGrid'
 import type { ScreenProps } from '@/types/screen'
 import { mockApi } from '@/services/mock-api'
-import { Detail, Empty } from '@/components/SharedUI'
+import { DetailLayout } from '@/components/shared/DetailLayout'
+import { EmptyMessage } from '@/components/shared/EmptyMessage'
 
 export function Exhibition({ id, ...props }: ScreenProps & { id: string }) {
   const item = exhibitions.find((exhibition) => exhibition.id === id)
-  if (!item) return <Detail title="전시를 찾을 수 없습니다" />
-  return <Detail title={item.title} description={item.description} titleClassName="type-exhibition">
+  if (!item) return <DetailLayout title="전시를 찾을 수 없습니다" />
+  return <DetailLayout title={item.title} description={item.description} titleClassName="type-exhibition">
     <div className="detail-banner"><LoadingImage src={item.cover} alt="" /></div>
     <p className="muted">{item.kind} · {item.period}</p>
     <section className="detail-section stack">
       <h2>전시 작품</h2>
       <WorkGrid {...props} works={props.state.works.filter((work) => item.works.includes(work.id))} />
     </section>
-  </Detail>
+  </DetailLayout>
 }
 
 const studioTabs = ['소개', '모임', '공동 갤러리', '채팅'] as const
@@ -34,12 +35,12 @@ const studioTabs = ['소개', '모임', '공동 갤러리', '채팅'] as const
 export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
   const [tab, setTab] = useState<(typeof studioTabs)[number]>('소개')
   const studio = studios.find((item) => item.id === id)
-  if (!studio) return <Detail title="작업실을 찾을 수 없습니다" />
+  if (!studio) return <DetailLayout title="작업실을 찾을 수 없습니다" />
   const userId = state.userId
   const joinedMembers = state.joined[id] ?? []
   const joined = userId !== null && joinedMembers.includes(userId)
   const messages = state.messages[id] ?? []
-  return <Detail title={studio.name} description={studio.description}>
+  return <DetailLayout title={studio.name} description={studio.description}>
     <div className="detail-banner"><LoadingImage src={studio.image} alt="" /></div>
     <div className="actions studio-actions">
       <p>멤버 {studio.members + joinedMembers.length}명</p>
@@ -63,17 +64,17 @@ export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: st
       </>}
       </TabsContent>
     </Tabs>
-  </Detail>
+  </DetailLayout>
 }
 
 export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
   const [note, setNote] = useState('')
   const prompt = prompts.find((item) => item.id === id)
-  if (!prompt) return <Detail title="그림 주제를 찾을 수 없습니다" />
+  if (!prompt) return <DetailLayout title="그림 주제를 찾을 수 없습니다" />
   const userId = state.userId
   const submissions = state.submissions[id] ?? []
   const myWorks = state.works.filter((work) => work.authorId === userId && work.type === 'community')
-  return <Detail title={prompt.title} description={prompt.description} titleClassName="type-editorial">
+  return <DetailLayout title={prompt.title} description={prompt.description} titleClassName="type-editorial">
     <Card className="surface stack">
       <h2>{prompt.label}</h2>
       <p>커뮤니티에 등록한 작품을 선택해 참여할 수 있어요.</p>
@@ -99,12 +100,12 @@ export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: st
         ? <ContestEntries state={state} />
         : <WorkGrid state={state} update={update} toggleLike={toggleLike} works={state.works.filter((work) => submissions.some((entry) => entry.workId === work.id))} />}
     </section>
-  </Detail>
+  </DetailLayout>
 }
 
 export function Auth({ state, update, signup }: ScreenProps & { signup: boolean }) {
   const [error, setError] = useState('')
-  return <Detail title={signup ? '회원가입' : '로그인'} description="프로토타입 계정으로 Atelier를 이용할 수 있습니다.">
+  return <DetailLayout title={signup ? '회원가입' : '로그인'} description="프로토타입 계정으로 Atelier를 이용할 수 있습니다.">
     <form className="field-form" onSubmit={(event) => {
       event.preventDefault()
       const data = new FormData(event.currentTarget)
@@ -137,18 +138,18 @@ export function Auth({ state, update, signup }: ScreenProps & { signup: boolean 
         <a href="#/signup" className="text-link">처음 방문했나요? 회원가입</a>
       </>}
     </form>
-  </Detail>
+  </DetailLayout>
 }
 
 export function Profile({ id, tab, state, update, toggleLike }: ScreenProps & { id: string; tab?: string }) {
   const member = state.members.find((item) => item.id === id)
-  if (!member) return <Detail title="프로필을 찾을 수 없습니다" />
+  if (!member) return <DetailLayout title="프로필을 찾을 수 없습니다" />
   const own = state.userId === id
   const works = state.works.filter((work) => work.authorId === id)
   const history = state.transactions.filter((item) => item.authorId === id)
   const journal = state.journal[id] ?? []
 
-  return <Detail title={own ? `${member.name}의 마이페이지` : member.name} description={member.bio}>
+  return <DetailLayout title={own ? `${member.name}의 마이페이지` : member.name} description={member.bio}>
     {own && <div className="profile-menu">
       <Button asChild variant={!tab ? 'secondary' : 'ghost'}><a href="#/me" aria-current={!tab ? 'page' : undefined}>내 작품</a></Button>
       <Button asChild variant={tab === 'journal' ? 'secondary' : 'ghost'}><a href="#/me/journal" aria-current={tab === 'journal' ? 'page' : undefined}>그림 성장 기록</a></Button>
@@ -161,18 +162,18 @@ export function Profile({ id, tab, state, update, toggleLike }: ScreenProps & { 
     <section className="detail-section stack">
       {own && tab === 'journal' ? <>
         <h2>그림 성장 기록</h2>
-        {journal.length ? <ul className="entry-list">{journal.map((entry) => <li key={entry.id}>{entry.text}</li>)}</ul> : <Empty>첫 작업 기록을 남겨보세요.</Empty>}
+        {journal.length ? <ul className="entry-list">{journal.map((entry) => <li key={entry.id}>{entry.text}</li>)}</ul> : <EmptyMessage>첫 작업 기록을 남겨보세요.</EmptyMessage>}
         <TextForm label="오늘의 연습과 발견을 기록해 보세요" submit="기록 추가" onSubmit={(text) => update(mockApi.addEntry('journal', id, id, text))} />
       </> : own && tab === 'trades' ? <>
         <h2>거래 내역</h2>
         {history.length ? <ul className="entry-list">{history.map((item) => <li key={item.id}>
           <a href={`#/artwork/${item.workId}`} className="text-link">{state.works.find((work) => work.id === item.workId)?.title}</a>
           <p>{item.type} · <strong className="type-price">{won(item.price)}</strong> · {koreanTime(item.date)}</p>
-        </li>)}</ul> : <Empty>구매 요청과 입찰 내역이 여기에 표시됩니다.</Empty>}
+        </li>)}</ul> : <EmptyMessage>구매 요청과 입찰 내역이 여기에 표시됩니다.</EmptyMessage>}
       </> : <>
         <div className="actions"><h2>{own ? '내 작품' : '작품'}</h2>{own && <a href="#/compose" className="text-link">작품 등록 ＋</a>}</div>
         <WorkGrid works={works} state={state} update={update} toggleLike={toggleLike} />
       </>}
     </section>
-  </Detail>
+  </DetailLayout>
 }

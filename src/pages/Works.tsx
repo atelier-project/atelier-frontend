@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button'
-import { ArtworkCard } from '@/components/SharedUI'
+import { ArtworkCard } from '@/components/artwork/ArtworkCard'
 import { categories } from '@/services/catalog'
 import type { Artwork } from '@/types/artwork'
 import type { MockState } from '@/types/mock-state'

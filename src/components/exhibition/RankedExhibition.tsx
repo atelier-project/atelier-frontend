@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent, WheelEvent } from 'react'
 import { Button } from '@/components/ui/button'
-import { LoadingImage } from '@/components/LoadingImage'
+import { LoadingImage } from '@/components/shared/LoadingImage'
 import type { MockState } from '@/types/mock-state'
 
 const wrap = (index: number, count: number) => (index % count + count) % count

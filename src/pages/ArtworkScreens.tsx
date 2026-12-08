@@ -6,8 +6,8 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { useEffect, useRef, useState } from 'react'
-import { TextForm } from '@/components/TextForm'
-import { LoadingImage } from '@/components/LoadingImage'
+import { TextForm } from '@/components/shared/TextForm'
+import { LoadingImage } from '@/components/shared/LoadingImage'
 import type { FormEvent } from 'react'
 import { mockPhotos } from '@/assets/mock-artworks'
 import { categories } from '@/services/catalog'
@@ -15,7 +15,9 @@ import { koreanTime, won } from '@/utils/format'
 import type { Artwork, ArtworkType } from '@/types/artwork'
 import { mockApi } from '@/services/mock-api'
 import type { ScreenProps } from '@/types/screen'
-import { Detail, Empty, PhotoViewer } from '@/components/SharedUI'
+import { DetailLayout } from '@/components/shared/DetailLayout'
+import { EmptyMessage } from '@/components/shared/EmptyMessage'
+import { PhotoViewer } from '@/components/artwork/PhotoViewer'
 
 export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps & { work: Artwork }) {
   const [slide, setSlide] = useState(0)
@@ -52,7 +54,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
     setNote(isAuction ? '입찰을 기록했습니다.' : '구매 요청을 기록했습니다.')
   }
 
-  return <Detail title={work.title} description={categories[work.type]}>
+  return <DetailLayout title={work.title} description={categories[work.type]}>
     <div className="work-detail-grid">
       <div>
         <PhotoViewer image={work.images[slide]} title={work.title}>
@@ -93,7 +95,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
       </li>)}</ul>
       {userId ? <TextForm label="작품에 대한 감상을 남겨주세요" submit="댓글 등록" onSubmit={(text) => update(mockApi.addEntry('comments', work.id, userId, text))} /> : <a className="text-link" href="#/login">로그인하고 댓글 남기기 →</a>}
     </section>
-  </Detail>
+  </DetailLayout>
 }
 
 export function Compose({ work, state, update }: ScreenProps & { work?: Artwork }) {
@@ -143,9 +145,9 @@ export function Compose({ work, state, update }: ScreenProps & { work?: Artwork 
     location.hash = `/artwork/${id}`
   }
 
-  if (!userId) return <Detail title="작품 등록"><Button asChild size="lg"><a href="#/login">로그인</a></Button></Detail>
-  if (work && work.authorId !== userId) return <Detail title="작품 수정"><Empty>내 작품만 수정할 수 있습니다.</Empty></Detail>
-  return <Detail title={work ? '작품 수정' : '작품 등록'}>
+  if (!userId) return <DetailLayout title="작품 등록"><Button asChild size="lg"><a href="#/login">로그인</a></Button></DetailLayout>
+  if (work && work.authorId !== userId) return <DetailLayout title="작품 수정"><EmptyMessage>내 작품만 수정할 수 있습니다.</EmptyMessage></DetailLayout>
+  return <DetailLayout title={work ? '작품 수정' : '작품 등록'}>
     <form className="field-form" onSubmit={(event) => { void submit(event) }}>
       <Label>작품 제목<Input name="title" required maxLength={70} defaultValue={work?.title} /></Label>
       <Label>작품 설명<Textarea name="description" required maxLength={600} rows={4} defaultValue={work?.description} /></Label>
@@ -159,5 +161,5 @@ export function Compose({ work, state, update }: ScreenProps & { work?: Artwork 
       {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
       <Button size="lg">저장하기</Button>
     </form>
-  </Detail>
+  </DetailLayout>
 }

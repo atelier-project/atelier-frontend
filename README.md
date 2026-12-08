@@ -28,6 +28,13 @@ npm run dev
 기본 텍스트와 주요 버튼에는 `src/assets/index.css`의 `#1B1B1B` 토큰을 적용합니다.
 헤더와 푸터의 로고는 `public/brand/atelier-logo.png`에서 불러옵니다.
 
+### 컴포넌트와 애니메이션
+
+- `src/components/ui/`에서 `Button`, 모달을 구성하는 `Dialog`, 로딩 자리표시자 `Skeleton` 같은 기본 UI를 가져옵니다.
+- `src/components/shared/`에는 여러 화면에서 쓰는 상세 레이아웃, 빈 상태 메시지, 로딩 이미지, 텍스트 입력 폼을 둡니다.
+- 작품 이미지 확대 모달과 작품 카드는 `src/components/artwork/`에 두고, 피드·대회·전시 전용 컴포넌트도 각각의 폴더에 둡니다.
+- `src/assets/animations.css`에서 공통 애니메이션과 모션 감소 설정을 관리합니다. 이미지와 스켈레톤은 같은 로딩 애니메이션을 사용합니다.
+
 ### 타이포그래피
 
 기본 UI는 Pretendard Variable, 홈 Hero·전시 제목·에디토리얼 제목은 고운돋움을 사용합니다. 글꼴과 크기 토큰은 `src/assets/index.css`에 정의합니다.

@@ -1,4 +1,4 @@
-import { LoadingImage } from '@/components/LoadingImage'
+import { LoadingImage } from '@/components/shared/LoadingImage'
 import type { MockState } from '@/types/mock-state'
 
 export function ContestEntries({ state, limit }: { state: MockState; limit?: number }) {
