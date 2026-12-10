@@ -20,14 +20,14 @@ export const backgrounds = [
 
 export const categories = { all: '전체', community: '커뮤니티', sale: '판매', auction: '경매' } as const satisfies Record<'all' | ArtworkType, string>
 export const members: Member[] = [
-  { id: 'minji', name: '윤민지', bio: '빛이 바뀌는 짧은 순간을 기록합니다.' },
-  { id: 'jiwoo', name: '한지우', bio: '평범한 공간을 천천히 관찰합니다.' },
-  { id: 'soeun', name: '김소은', bio: '산과 들을 걸으며 작업합니다.' },
-  { id: 'hyun', name: '이현', bio: '사라지는 풍경을 사진에 담습니다.' },
+  { id: 'minji', name: '윤민지', avatarUrl: mockPhotos(63)[0], bio: '빛이 바뀌는 짧은 순간을 기록합니다.' },
+  { id: 'jiwoo', name: '한지우', avatarUrl: mockPhotos(62)[0], bio: '평범한 공간을 천천히 관찰합니다.' },
+  { id: 'soeun', name: '김소은', avatarUrl: mockPhotos(47)[0], bio: '산과 들을 걸으며 작업합니다.' },
+  { id: 'hyun', name: '이현', avatarUrl: mockPhotos(56)[0], bio: '사라지는 풍경을 사진에 담습니다.' },
   { id: 'guest', name: '정하루', email: 'haru@example.com', bio: '일상에서 그림의 소재를 찾습니다.' },
 ]
 
-export const initialWorks: Artwork[] = [
+const sampleWorks: Artwork[] = [
   { id: 'morning', authorId: 'minji', title: '안개가 걷히기 전', description: '해가 오르기 직전, 차가운 공기와 따뜻한 빛이 겹치는 순간을 담았습니다.', images: mockPhotos(63, 41), type: 'community', likes: 128, views: 604, price: 0 },
   { id: 'room', authorId: 'jiwoo', title: '아무도 없는 오후', description: '오후의 빛이 오래 머무는 방입니다. 사물 사이의 여백을 따라가 보세요.', images: mockPhotos(62, 24), type: 'community', likes: 94, views: 438, price: 0 },
   { id: 'lake', authorId: 'soeun', title: '산 아래의 고요', description: '잔잔한 수면에 비친 능선을 담은 피그먼트 프린트입니다.', images: mockPhotos(47), type: 'sale', likes: 62, views: 315, price: 85000 },
@@ -63,6 +63,11 @@ export const initialWorks: Artwork[] = [
   { id: 'sunflowers-print', authorId: 'hyun', title: '해바라기가 있는 정물', description: '짙은 노랑과 마른 줄기의 대비를 담은 정사각형 프린트입니다.', images: mockPhotos(58, 39), type: 'sale', likes: 33, views: 167, price: 58000 },
   { id: 'evening-shopfront', authorId: 'hyun', title: '불이 켜진 가게 앞', description: '가게의 불빛이 빈 길에 번지는 저녁 풍경을 그렸어요.', images: mockPhotos(59, 36, 48), type: 'community', likes: 20, views: 104, price: 0 },
 ]
+
+export const initialWorks = sampleWorks.map((work, index): Artwork => ({
+  ...work,
+  createdAt: new Date(Date.UTC(2026, 11, 4) - index * 3_600_000).toISOString(),
+}))
 
 export const exhibitions = [
   { id: 'light', kind: '월간 미술대회 선정작', title: '빛이 머문 자리', description: '일상의 풍경에 남은 빛을 각자의 시선으로 포착한 작품을 소개합니다.', period: '2026.12.01 – 12.31', cover: mockPhotos(63)[0], works: ['morning', 'room', 'field'] },

@@ -3,7 +3,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@/components/ui/navigation-menu'
-import { studios } from '@/services/catalog'
 import type { Artwork } from '@/types/artwork'
 import { mockApi } from '@/services/mock-api'
 import type { MockChange } from '@/types/mock-state'
@@ -12,13 +11,16 @@ import { ScreenSkeleton } from '@/pages/ScreenSkeleton'
 
 const Home = lazy(() => import('@/pages/Home').then((module) => ({ default: module.Home })))
 const Works = lazy(() => import('@/pages/Works').then((module) => ({ default: module.Works })))
+const CommunityPosts = lazy(() => import('@/pages/CommunityPosts').then((module) => ({ default: module.CommunityPosts })))
+const PostCompose = lazy(() => import('@/pages/PostCompose').then((module) => ({ default: module.PostCompose })))
 const ArtworkDetail = lazy(() => import('@/pages/ArtworkScreens').then((module) => ({ default: module.ArtworkDetail })))
-const Compose = lazy(() => import('@/pages/ArtworkScreens').then((module) => ({ default: module.Compose })))
+const TradeCompose = lazy(() => import('@/pages/ArtworkScreens').then((module) => ({ default: module.TradeCompose })))
 const Auth = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Auth })))
 const Exhibition = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Exhibition })))
 const Profile = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Profile })))
 const Prompt = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Prompt })))
 const Studio = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Studio })))
+const Studios = lazy(() => import('@/pages/Studios').then((module) => ({ default: module.Studios })))
 
 const logo = `${import.meta.env.BASE_URL}brand/atelier-logo.png`
 
@@ -86,26 +88,21 @@ export function App() {
 
   switch (page) {
     case undefined: screen = <Home state={state} anchor={route} toggleLike={toggleLike} />; break
-    case 'works': screen = <Works state={state} filter={id === 'community' || id === 'sale' || id === 'auction' ? id : 'all'} toggleLike={toggleLike} />; break
+    case 'works': screen = id === 'community'
+      ? <CommunityPosts state={state} toggleLike={toggleLike} />
+      : <Works state={state} filter={id === 'sale' || id === 'auction' ? id : 'all'} toggleLike={toggleLike} />; break
     case 'artwork': screen = work ? <ArtworkDetail key={id} work={work} {...props} /> : <DetailLayout title="작품을 찾을 수 없습니다" />; break
-    case 'compose': screen = !id || work ? <Compose key={id} work={work} {...props} /> : <DetailLayout title="작품을 찾을 수 없습니다" />; break
+    case 'compose': {
+      if (id && !work) screen = <DetailLayout title="작품을 찾을 수 없습니다" />
+      else if (work && work.type !== 'community') screen = <TradeCompose key={id} work={work} {...props} />
+      else screen = <PostCompose key={id} work={work} state={state} update={update} />
+      break
+    }
     case 'exhibition': screen = <Exhibition id={id} {...props} />; break
     case 'studio': screen = <Studio key={id} id={id} {...props} />; break
     case 'prompt': screen = <Prompt key={id} id={id} {...props} />; break
     case 'prompts': screen = <Prompt key="contest" id="contest" {...props} />; break
-    case 'studios': {
-      screen = <DetailLayout title="작업실" description="함께 그림을 그리고 서로의 작업을 나누는 모임이에요.">
-        <div className="feature-directory">
-          {studios.map((studio) => (
-            <a key={studio.id} href={'#/studio/' + studio.id}>
-              <span>{studio.meeting}</span>
-              <strong>{studio.name} <span aria-hidden="true">↗</span></strong>
-            </a>
-          ))}
-        </div>
-      </DetailLayout>
-      break
-    }
+    case 'studios': screen = <Studios state={state} />; break
     case 'login':
     case 'signup': screen = <Auth key={page} signup={page === 'signup'} {...props} />; break
     case 'profile': screen = <Profile id={id} {...props} />; break
@@ -132,10 +129,9 @@ export function App() {
           <a className="wordmark" href="#"><img src={logo} alt="Atelier 홈" /></a>
           <NavigationMenu viewport={false} aria-label="주 메뉴" className="site-navigation">
             <NavigationMenuList>
-              <NavigationMenuItem><NavigationMenuLink href="#community">커뮤니티</NavigationMenuLink></NavigationMenuItem>
-              <NavigationMenuItem><NavigationMenuLink href="#exhibitions">전시관</NavigationMenuLink></NavigationMenuItem>
-              <NavigationMenuItem><NavigationMenuLink href="#/studios">작업실</NavigationMenuLink></NavigationMenuItem>
-              <NavigationMenuItem><NavigationMenuLink href="#/works/sale">아트마켓</NavigationMenuLink></NavigationMenuItem>
+              <NavigationMenuItem><NavigationMenuLink href="#/works/community" aria-current={page === 'works' && id === 'community' ? 'page' : undefined}>커뮤니티</NavigationMenuLink></NavigationMenuItem>
+              <NavigationMenuItem><NavigationMenuLink href="#/studios" aria-current={page === 'studios' ? 'page' : undefined}>작업실</NavigationMenuLink></NavigationMenuItem>
+              <NavigationMenuItem><NavigationMenuLink href="#/works/sale" aria-current={page === 'works' && (id === 'sale' || id === 'auction') ? 'page' : undefined}>아트마켓</NavigationMenuLink></NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
           <div className="header-actions">

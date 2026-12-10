@@ -11,11 +11,14 @@ export interface Artwork {
   views: number
   price: number
   endsAt?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export interface Member {
   id: string
   name: string
   email?: string
+  avatarUrl?: string
   bio: string
 }

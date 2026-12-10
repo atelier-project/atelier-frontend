@@ -17,6 +17,7 @@ export interface MockState {
   submissions: Record<string, { authorId: string; workId: string }[]>
   transactions: { id: string; authorId: string; workId: string; price: number; type: '구매 요청' | '입찰'; date: string }[]
   journal: Record<string, Entry[]>
+  postViews?: { day: string; keys: string[] }
 }
 
 export type MockChange = (state: MockState) => MockState

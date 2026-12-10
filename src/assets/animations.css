@@ -23,6 +23,66 @@
 }
 @keyframes loading-shimmer { to { background-position: -85% 0; } }
 
+.paint-heart {
+  --paint-heart-red: #e52b43;
+  --paint-heart-fill-time: 540ms;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.paint-heart-icon { display: grid; }
+.paint-heart .paint-heart-icon > svg { grid-area: 1 / 1; width: 100%; height: 100%; }
+.paint-heart-fill { color: var(--paint-heart-red); visibility: hidden; }
+.paint-heart[data-liked="true"] .paint-heart-fill { visibility: visible; }
+.paint-heart[data-animate="true"] .paint-heart-fill {
+  animation: paint-heart-rise var(--paint-heart-fill-time) ease-out both;
+}
+.paint-heart[data-animate="true"] .paint-heart-icon {
+  animation: paint-heart-pop 280ms ease-out var(--paint-heart-fill-time);
+}
+
+.paint-heart-drop {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  width: var(--drop-size, 4px);
+  aspect-ratio: 1;
+  border-radius: 60% 45% 55% 40%;
+  background: var(--paint-heart-red);
+  opacity: 0;
+}
+.paint-heart-drop:nth-child(2) { --drop-x: -16px; --drop-y: -8px; }
+.paint-heart-drop:nth-child(3) { --drop-x: -11px; --drop-y: -15px; --drop-size: 3px; }
+.paint-heart-drop:nth-child(4) { --drop-x: 0px; --drop-y: -19px; }
+.paint-heart-drop:nth-child(5) { --drop-x: 9px; --drop-y: -15px; --drop-size: 3px; }
+.paint-heart-drop:nth-child(6) { --drop-x: 14px; --drop-y: -6px; }
+.paint-heart[data-animate="true"] .paint-heart-drop {
+  animation: paint-heart-splash 360ms ease-out var(--paint-heart-fill-time);
+}
+
+@keyframes paint-heart-rise {
+  0% { clip-path: polygon(0 100%, 25% 100%, 50% 100%, 75% 100%, 100% 100%, 100% 100%, 0 100%); }
+  35% { clip-path: polygon(0 68%, 25% 58%, 50% 64%, 75% 73%, 100% 64%, 100% 100%, 0 100%); }
+  72% { clip-path: polygon(0 37%, 25% 44%, 50% 32%, 75% 22%, 100% 31%, 100% 100%, 0 100%); }
+  100% { clip-path: polygon(0 0, 25% 0, 50% 0, 75% 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+@keyframes paint-heart-pop {
+  0%, 100% { transform: scale(1); }
+  32% { transform: scale(1.28); }
+  66% { transform: scale(.94); }
+}
+
+@keyframes paint-heart-splash {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.45); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--drop-x)), calc(-50% + var(--drop-y))) scale(.35); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

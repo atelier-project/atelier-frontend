@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
-import { Award, ChevronRight, Heart, MapPin, MessageCircle, MessagesSquare, Paintbrush, Users } from "lucide-react"
+import { Award, ChevronRight, MapPin, MessageCircle, MessagesSquare, Paintbrush, Users } from "lucide-react"
+import { PaintHeart } from '@/components/artwork/PaintHeart'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { art, artworkPhotoRatio, backgrounds, categories, studios } from '@/services/catalog'
 import { won } from '@/utils/format'
@@ -34,7 +35,7 @@ function ArtisticBackground() {
         <h1>예술이 머무는<br />우리의 공간.</h1>
         <p>작품을 나누고, 함께 그리며, 새로운 시선을 만나는 곳.</p>
         <div className="actions">
-          <Button asChild size="lg"><a href="#community">커뮤니티 둘러보기 <span aria-hidden="true">↗</span></a></Button>
+          <Button asChild size="lg"><a href="#/works/community">커뮤니티 둘러보기 <span aria-hidden="true">↗</span></a></Button>
           <Button asChild size="lg" variant="outline"><a href="#exhibitions">우수작 보기 <span aria-hidden="true">→</span></a></Button>
         </div>
       </div>
@@ -155,7 +156,7 @@ function FeedPost({ work, state, onLike }: { work: Artwork; state: MockState; on
         <div className="feed-post-footer">
           <div className="feed-reactions">
             <button type="button" aria-label={work.title + ' 좋아요 ' + (work.likes + likes.length)} aria-pressed={liked} onClick={onLike}>
-              <Heart size={16} fill={liked ? 'currentColor' : 'none'} aria-hidden="true" /> {work.likes + likes.length}
+              <PaintHeart liked={liked} /> {work.likes + likes.length}
             </button>
             <a href={href} aria-label={'댓글 ' + comments + '개, 게시물 보기'}>
               <MessageCircle size={16} aria-hidden="true" /> {comments}
@@ -274,7 +275,7 @@ export function Home({ state, anchor, toggleLike }: { state: MockState; anchor: 
           {(Object.keys(homeSections) as HomeSection[]).map((key) => {
             const { title, Icon } = homeSections[key]
             return (
-              <button key={key} type="button" className="feature-tile" data-section={key} aria-pressed={section === key} aria-controls={key === 'community' ? 'feed' : key === 'excellent' ? 'exhibitions' : 'home-highlights'} onClick={() => {
+              <button key={key} type="button" className="feature-tile" aria-pressed={section === key} aria-controls={key === 'community' ? 'feed' : key === 'excellent' ? 'exhibitions' : 'home-highlights'} onClick={() => {
                 setSelection({ anchor, section: key })
                 if (key === 'community') setFeedJump((count) => count + 1)
               }}>
