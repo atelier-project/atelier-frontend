@@ -1,0 +1,88 @@
+.support-notice-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px 12px;
+  margin-block: 12px 16px;
+}
+.support-notice-period, .support-notice-search { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+.notice-date-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 128px;
+  min-height: 32px;
+  padding-inline: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #f6f5f3;
+  color: #595550;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+.notice-date-trigger[data-empty="true"] { color: #76716c; }
+.notice-date-trigger[data-state="open"] { color: var(--selection-ink); }
+.notice-calendar {
+  z-index: 50;
+  width: min(284px, calc(100vw - 24px));
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--background);
+  box-shadow: 0 4px 16px #1b1b1b16;
+  font-size: .875rem;
+}
+.notice-calendar-heading, .notice-calendar-actions { display: flex; align-items: center; justify-content: space-between; }
+.notice-calendar-switches { display: flex; gap: 2px; font-weight: 650; }
+.notice-calendar-switches button { padding: 3px 4px; border-radius: 4px; }
+.notice-calendar-switches button:is(:hover, [aria-pressed="true"]) { color: var(--selection-ink); }
+.notice-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.notice-calendar-options { grid-template-columns: repeat(3, minmax(0, 1fr)); padding-block: 8px; }
+.notice-calendar-weekday { padding-block: 7px; color: #68645f; font-size: .8125rem; }
+.notice-calendar-grid button { min-height: 32px; border-radius: 5px; font-variant-numeric: tabular-nums; }
+.notice-calendar-grid button:hover { background: #f6f5f3; }
+.notice-calendar-grid button[aria-current="date"] { text-decoration: underline; text-underline-offset: 3px; }
+.notice-calendar-grid button[aria-pressed="true"] { color: var(--selection-ink); font-weight: 700; }
+.notice-calendar-actions { margin-top: 6px; border-top: 1px solid var(--border); padding-top: 5px; }
+.support-notice-filters input { height: 32px; min-width: 0; padding-inline: 8px; }
+.support-notice-table-wrap { overflow-x: auto; }
+.support-notice-table { width: 100%; min-width: 560px; border-top: 1px solid var(--border); text-align: center; font-size: .875rem; }
+.support-notice-table th { background: #f4f2ef; font-weight: 600; }
+.support-notice-table th, .support-notice-table td { padding: 12px 10px; border-bottom: 1px solid var(--border); }
+.support-notice-table :is(th, td):nth-child(2) { width: 52%; text-align: start; }
+.support-notice-table td { color: #595959; }
+.support-notice-table td a { color: var(--foreground); }
+.support-notice-table td a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.support-notice-table time { white-space: nowrap; }
+.support-pin { color: #99553f; font-weight: 700; }
+.support-meta { display: inline-flex; gap: 14px; color: #595959; font-size: .875rem; }
+.support-pager, .support-error { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.support-pager { justify-content: center; margin-block-start: 20px; }
+.support-detail { display: grid; gap: 18px; }
+.support-detail header { display: grid; gap: 6px; padding-block-end: 14px; border-bottom: 1px solid var(--border); }
+.support-detail h2 { font-weight: 700; font-size: 1.25rem; }
+.support-detail img { max-width: 100%; height: auto; }
+.support-detail section ul { display: grid; gap: 6px; margin-block-start: 6px; }
+.support-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.support-adjacent { display: grid; gap: 8px; border-top: 1px solid var(--border); padding-block-start: 14px; }
+.support-notice-page.detail { padding-block-start: clamp(20px, 3vw, 36px); }
+.support-notice-page.detail > h1:not(.type-exhibition):not(.type-editorial),
+.support-faq-page.detail > h1:not(.type-exhibition):not(.type-editorial) { font-family: var(--font-display); }
+.support-faq-page.wrap { max-width: 740px; padding-block-start: clamp(44px, 8vw, 104px); }
+.support-faq-page.detail > h1 {
+  margin: 0 0 clamp(22px, 4vw, 36px);
+  text-align: center;
+}
+.support-faqs { border-block: 1px solid var(--border); }
+.support-faqs [data-slot="accordion-trigger"] {
+  align-items: center;
+  padding: 17px 2px;
+  border-radius: 0;
+  font-size: .9375rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.support-faqs [data-slot="accordion-trigger"]:hover { color: var(--selection-ink); }
+.support-faqs [data-slot="accordion-trigger"] svg { color: inherit; }
+.support-faqs .support-body { padding: 0 28px 18px 2px; color: #595959; line-height: 1.75; }

@@ -28,6 +28,12 @@ npm run dev
 기본 텍스트와 주요 버튼에는 `src/assets/index.css`의 `#1B1B1B` 토큰을 적용합니다.
 헤더와 푸터의 로고는 `public/brand/atelier-logo.png`에서 불러옵니다.
 
+### 공지사항과 FAQ 조회
+
+로컬에서 서버를 연결하려면 `.env.local`에 `VITE_API_BASE_URL=http://localhost:8080/api/v1`을 설정하고 개발 서버를 다시 시작합니다. 같은 출처에서 배포할 때는 `/api/v1`을 사용할 수 있습니다. 설정이 비어 있으면 개발 확인용 샘플을 표시합니다.
+
+조회 경로는 `GET /notices?page=0&size=10`, `GET /notices/{id}`, `GET /notices/{id}/files/{fileId}`, `GET /faqs`입니다. 공지 검색에 사용하는 선택 파라미터는 `keyword`, `startDate`, `endDate`이며 날짜는 `YYYY-MM-DD` 형식입니다. 목록은 `{ content, totalPages, totalElements? }`를, FAQ는 배열을 받습니다. 상세·목록 항목의 응답 타입은 `src/services/support.ts`에 정의되어 있습니다.
+
 ### 컴포넌트와 애니메이션
 
 - `src/components/ui/`에서 `Button`, 모달을 구성하는 `Dialog`, 로딩 자리표시자 `Skeleton` 같은 기본 UI를 가져옵니다.
