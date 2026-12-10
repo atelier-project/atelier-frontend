@@ -45,9 +45,10 @@ export const mockApi = {
         const knownWorks = new Set(state.works.map((work) => work.id))
         const works = state.works.map((work) => {
           const sample = samplesById.get(work.id)
-          if (!work.images.some(isPreviousArtwork)) return work
-          if (sample && work.images.every(isPreviousArtwork)) return { ...work, images: sample.images }
-          return { ...work, images: work.images.map((image) => isPreviousArtwork(image) ? mockPhotos(62)[0] : image) }
+          const datedWork = !work.createdAt && sample?.createdAt ? { ...work, createdAt: sample.createdAt } : work
+          if (!work.images.some(isPreviousArtwork)) return datedWork
+          if (sample && work.images.every(isPreviousArtwork)) return { ...datedWork, images: sample.images }
+          return { ...datedWork, images: work.images.map((image) => isPreviousArtwork(image) ? mockPhotos(62)[0] : image) }
         })
         const contest = state.submissions.contest ?? []
         const submitted = new Set(contest.map((entry) => entry.workId))
@@ -75,6 +76,15 @@ export const mockApi = {
       ...state,
       works: state.works.map((work) => work.id === workId ? { ...work, views: work.views + 1 } : work),
     })
+  },
+  viewCommunityPost(workId: string): MockChange {
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format()
+    return (state) => {
+      const keys = state.postViews?.day === day ? state.postViews.keys : []
+      const key = JSON.stringify([state.userId, workId])
+      if (keys.includes(key)) return state
+      return { ...mockApi.viewWork(workId)(state), postViews: { day, keys: [...keys, key] } }
+    }
   },
   toggleLike(workId: string, memberId: string): MockChange {
     return (state) => {

@@ -151,9 +151,9 @@ export function Profile({ id, tab, state, update, toggleLike }: ScreenProps & { 
 
   return <DetailLayout title={own ? `${member.name}의 마이페이지` : member.name} description={member.bio}>
     {own && <div className="profile-menu">
-      <Button asChild variant={!tab ? 'secondary' : 'ghost'}><a href="#/me" aria-current={!tab ? 'page' : undefined}>내 작품</a></Button>
-      <Button asChild variant={tab === 'journal' ? 'secondary' : 'ghost'}><a href="#/me/journal" aria-current={tab === 'journal' ? 'page' : undefined}>그림 성장 기록</a></Button>
-      <Button asChild variant={tab === 'trades' ? 'secondary' : 'ghost'}><a href="#/me/trades" aria-current={tab === 'trades' ? 'page' : undefined}>거래 내역</a></Button>
+      <Button asChild variant="ghost"><a href="#/me" aria-current={!tab ? 'page' : undefined}>내 작품</a></Button>
+      <Button asChild variant="ghost"><a href="#/me/journal" aria-current={tab === 'journal' ? 'page' : undefined}>그림 성장 기록</a></Button>
+      <Button asChild variant="ghost"><a href="#/me/trades" aria-current={tab === 'trades' ? 'page' : undefined}>거래 내역</a></Button>
       <Button variant="link" className="h-auto p-0" onClick={() => {
         update(mockApi.changeSession(null))
         location.hash = '/login'
