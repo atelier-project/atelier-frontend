@@ -102,6 +102,34 @@ button { cursor: pointer; }
 .site-navigation a { font: 500 var(--type-navigation) var(--font-sans); white-space: nowrap; }
 :is(a[aria-current="page"], [data-slot="tabs-trigger"][data-state="active"], [data-slot="navigation-menu-link"][data-active="true"], [data-slot="navigation-menu-trigger"][data-state="open"], [data-slot="accordion-trigger"][data-state="open"]) { color: var(--selection-ink); }
 [data-slot="button"] { font: 600 var(--type-button) var(--font-sans); }
+.header-actions .paint-register {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  min-width: 92px;
+  color: #182334;
+}
+.paint-register:hover { text-decoration: underline; text-underline-offset: 4px; }
+.paint-register:focus-visible { outline: 2px solid #246879; }
+.register-splash {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  width: 66px;
+  height: 56px;
+  top: 50%;
+  translate: -50% -50%;
+  opacity: .51;
+  mix-blend-mode: multiply;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .register-splash { animation: register-bloom 360ms ease-out; }
+  @keyframes register-bloom {
+    from { scale: .12; opacity: .85; }
+    55% { scale: 1.08; }
+    to { scale: 1; opacity: .51; }
+  }
+}
 :is([data-slot="input"], [data-slot="textarea"], [data-slot="native-select"]) { font: 400 var(--type-body) var(--font-sans); }
 [data-slot="dialog-title"] { font: 600 var(--type-subsection) var(--font-sans); }
 [data-slot="tabs-trigger"] { font: 500 var(--type-navigation) var(--font-sans); }

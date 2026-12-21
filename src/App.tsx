@@ -12,6 +12,7 @@ import { DetailLayout } from '@/components/shared/DetailLayout'
 import { ScreenSkeleton } from '@/pages/ScreenSkeleton'
 import { FaqScreen, NoticeDetail, NoticeList } from '@/pages/SupportScreens'
 import { authHref } from '@/utils/auth-navigation'
+import { PaintRegister } from '@/components/shared/PaintRegister'
 
 const Home = lazy(() => import('@/pages/Home').then((module) => ({ default: module.Home })))
 const Works = lazy(() => import('@/pages/Works').then((module) => ({ default: module.Works })))
@@ -189,7 +190,7 @@ export function App() {
               <Button asChild variant="ghost"><a href="#/me">마이페이지</a></Button>
               <Button variant="ghost" onClick={logout}>로그아웃</Button>
             </> : <Button asChild variant="ghost"><a href={authHref('login')}>로그인</a></Button>}
-            {user && <Button asChild><a href="#/compose"><span aria-hidden="true">＋</span> 작품 등록</a></Button>}
+            {user && <PaintRegister key={user.id} />}
           </div>
         </div>
       </header>}
