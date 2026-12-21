@@ -7,6 +7,8 @@ import { PagePaint } from '@/components/shared/PagePaint'
 import { usePaint } from '@/components/ui/usePaint'
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@/components/ui/navigation-menu'
 import type { Artwork } from '@/types/artwork'
+import { mutate, refresh } from '@/services/api'
+import { useCommunity } from '@/services/community'
 import { mockApi } from '@/services/mock-api'
 import { authApi } from '@/services/auth'
 import type { MockChange } from '@/types/mock-state'
@@ -54,7 +56,7 @@ function PaintedNavItem({ href, label, active }: { href: string; label: string; 
 }
 
 export function App() {
-  const [state, setState] = useState(mockApi.load)
+  const [local, setState] = useState(mockApi.load)
   const [route, setRoute] = useState(() => location.hash.slice(1))
   const [saved, setSaved] = useState(true)
   const [authError, setAuthError] = useState('')
@@ -62,6 +64,7 @@ export function App() {
   const [sessionChecking, setSessionChecking] = useState(authApi.configured)
   const [path, query = ''] = route.split('?')
   const [page, id = '', subpage = ''] = path.startsWith('/') ? path.slice(1).split('/') : []
+  const { state, loading, error, revision } = useCommunity(local, page, id, sessionChecking)
   const user = state.members.find((member) => member.id === state.userId)
   const work = state.works.find((item) => item.id === id)
   const authPage = page === 'login' || page === 'signup' || page === 'reset-password'
@@ -77,9 +80,9 @@ export function App() {
   }, [route])
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setSaved(mockApi.save(state)))
+    const frame = requestAnimationFrame(() => setSaved(mockApi.save(local)))
     return () => cancelAnimationFrame(frame)
-  }, [state])
+  }, [local])
 
   useEffect(() => {
     if (!authApi.configured) return
@@ -131,6 +134,10 @@ export function App() {
       location.hash = authHref('login')
       return
     }
+    if (work.type === 'community') {
+      void mutate('/posts/' + work.id + '/like', work.liked ? 'DELETE' : 'PUT')
+      return
+    }
     update(mockApi.toggleLike(work.id, userId))
   }
 
@@ -141,14 +148,14 @@ export function App() {
     case undefined:
     case '': screen = <Home state={state} anchor={route} toggleLike={toggleLike} />; break
     case 'works': screen = id === 'community'
-      ? <CommunityPosts key={subpage} popularOnly={subpage === 'popular'} state={state} toggleLike={toggleLike} />
+      ? <CommunityPosts revision={revision} key={subpage} popularOnly={subpage === 'popular'} state={state} toggleLike={toggleLike} />
       : <Works state={state} filter={id === 'sale' || id === 'auction' ? id : 'all'} toggleLike={toggleLike} />; break
     case 'artwork': screen = work ? <ArtworkDetail key={id} work={work} {...props} /> : <DetailLayout title="작품을 찾을 수 없습니다" />; break
     case 'compose': {
       if (id && !work) screen = <DetailLayout title="작품을 찾을 수 없습니다" />
       else if (!user) screen = null
       else if (work && work.type !== 'community') screen = <TradeCompose key={id} work={work} {...props} />
-      else screen = <PostCompose key={id} work={work} state={state} update={update} />
+      else screen = <PostCompose key={id} work={work} state={state} />
       break
     }
     case 'exhibition': screen = <Exhibition id={id} {...props} />; break
@@ -208,7 +215,10 @@ export function App() {
       </header>}
       {authError && <Alert variant="destructive" role="alert"><AlertDescription>{authError}</AlertDescription></Alert>}
       {!saved && <Alert role="status"><AlertDescription>브라우저 저장 공간을 사용할 수 없어 새로고침하면 변경사항이 사라질 수 있습니다.</AlertDescription></Alert>}
-      <Suspense fallback={<ScreenSkeleton page={page} />}>{screen}</Suspense>
+      <Suspense fallback={<ScreenSkeleton page={page} />}>
+        {loading ? <ScreenSkeleton page={page} /> : error ? <Alert role="alert"><AlertDescription>{error}
+          <Button variant="outline" onClick={refresh}>다시 시도</Button></AlertDescription></Alert> : screen}
+      </Suspense>
       <PagePaint />
       {!authPage && <footer className="site-footer">
         <div className="wrap footer-inner">

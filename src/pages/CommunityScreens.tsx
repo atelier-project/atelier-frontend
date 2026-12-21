@@ -3,7 +3,7 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Label } from "@/components/ui/label"
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LoadingImage } from '@/components/shared/LoadingImage'
 import { ContestEntries } from '@/components/contest/ContestEntries'
 import { exhibitions, prompts, studios } from '@/services/catalog'
@@ -11,13 +11,14 @@ import { koreanTime, won } from '@/utils/format'
 import { TextForm } from '@/components/shared/TextForm'
 import { WorkGrid } from '@/components/artwork/WorkGrid'
 import type { ScreenProps } from '@/types/screen'
+import { api, mutate, refresh } from '@/services/api'
 import { mockApi } from '@/services/mock-api'
 import { DetailLayout } from '@/components/shared/DetailLayout'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { authHref } from '@/utils/auth-navigation'
 
 export function Exhibition({ id, ...props }: ScreenProps & { id: string }) {
-  const item = exhibitions.find((exhibition) => exhibition.id === id)
+  const item = (props.state.exhibitions ?? exhibitions).find((exhibition) => exhibition.id === id)
   if (!item) return <DetailLayout title="전시를 찾을 수 없습니다" />
   return <DetailLayout title={item.title} description={item.description} titleClassName="type-exhibition">
     <div className="detail-banner"><LoadingImage src={item.cover} alt="" /></div>
@@ -33,18 +34,32 @@ const studioTabs = ['소개', '모임', '공동 갤러리', '채팅'] as const
 
 export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
   const [tab, setTab] = useState<(typeof studioTabs)[number]>('소개')
-  const studio = studios.find((item) => item.id === id)
-  if (!studio) return <DetailLayout title="작업실을 찾을 수 없습니다" />
+  const studio = (state.studios ?? studios).find((item) => item.id === id)
   const userId = state.userId
   const joinedMembers = state.joined[id] ?? []
   const joined = userId !== null && joinedMembers.includes(userId)
   const messages = state.messages[id] ?? []
+  const last = messages.at(-1)?.id ?? '0'
+  useEffect(() => {
+    if (tab !== '채팅' || !joined) return
+    const controller = new AbortController()
+    const timer = window.setInterval(async () => {
+      if (document.hidden) return
+      try {
+        const items = await api<unknown[]>('/studios/' + encodeURIComponent(id) + '/messages?after=' + last,
+          'GET', undefined, controller.signal)
+        if (items.length) refresh()
+      } catch { /* Retry on the next poll without discarding the current conversation. */ }
+    }, 4000)
+    return () => { clearInterval(timer); controller.abort() }
+  }, [id, joined, last, tab])
+  if (!studio) return <DetailLayout title="작업실을 찾을 수 없습니다" />
   return <DetailLayout title={studio.name} description={studio.description}>
     <div className="detail-banner"><LoadingImage src={studio.image} alt="" /></div>
     <div className="actions studio-actions">
-      <p>멤버 {studio.members + joinedMembers.length}명</p>
+      <p>멤버 {studio.members}명</p>
       {userId ?
-        <Button variant={joined ? "outline" : "default"} size="lg" onClick={() => update(mockApi.toggleStudio(id, userId))}>{joined ? '작업실 탈퇴' : '작업실 가입'}</Button> : <Button asChild size="lg"><a href={authHref('login')}>로그인하고 가입</a></Button>}
+        <Button variant={joined ? "outline" : "default"} size="lg" onClick={() => void mutate('/studios/' + encodeURIComponent(id) + '/membership', joined ? 'DELETE' : 'PUT')}>{joined ? '작업실 탈퇴' : '작업실 가입'}</Button> : <Button asChild size="lg"><a href={authHref('login')}>로그인하고 가입</a></Button>}
     </div>
     <Tabs value={tab} onValueChange={(value) => setTab(value as typeof tab)}>
       <TabsList variant="line" aria-label="작업실 메뉴">
@@ -59,7 +74,7 @@ export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: st
         <ul className="entry-list" aria-live="polite">{messages.map((message) => <li key={message.id}>
           <strong>{state.members.find((member) => member.id === message.authorId)?.name}</strong><p>{message.text}</p>
         </li>)}</ul>
-        {userId && joined ? <TextForm label="메시지를 입력하세요" submit="전송" onSubmit={(text) => update(mockApi.addEntry('messages', id, userId, text))} /> : <p className="muted">작업실에 가입하면 메시지를 보낼 수 있습니다.</p>}
+        {userId && joined ? <TextForm label="메시지를 입력하세요" submit="전송" onSubmit={(text) => mutate('/studios/' + encodeURIComponent(id) + '/messages', 'POST', { text })} /> : <p className="muted">작업실에 가입하면 메시지를 보낼 수 있습니다.</p>}
       </>}
       </TabsContent>
     </Tabs>
@@ -68,7 +83,7 @@ export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: st
 
 export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
   const [note, setNote] = useState('')
-  const prompt = prompts.find((item) => item.id === id)
+  const prompt = (state.prompts ?? prompts).find((item) => item.id === id)
   if (!prompt) return <DetailLayout title="그림 주제를 찾을 수 없습니다" />
   const userId = state.userId
   const submissions = state.submissions[id] ?? []
@@ -77,7 +92,7 @@ export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: st
     <Card className="surface stack">
       <h2>{prompt.label}</h2>
       <p>커뮤니티에 등록한 작품을 선택해 참여할 수 있어요.</p>
-      {userId ? myWorks.length ? <form className="inline-form" onSubmit={(event) => {
+      {userId ? myWorks.length ? <form className="inline-form" onSubmit={async (event) => {
         event.preventDefault()
         const workId = String(new FormData(event.currentTarget).get('work'))
         if (!myWorks.some((work) => work.id === workId)) return
@@ -85,7 +100,7 @@ export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: st
           setNote('이미 제출한 작품입니다.')
           return
         }
-        update(mockApi.submitWork(id, workId, userId))
+        if (!await mutate('/contests/' + encodeURIComponent(id) + '/entries', 'POST', { postId: workId })) return
         setNote('작품을 제출했습니다.')
       }}>
         <Label><span className="sr-only">제출할 작품</span><NativeSelect name="work">{myWorks.map((work) => <NativeSelectOption key={work.id} value={work.id}>{work.title}</NativeSelectOption>)}</NativeSelect></Label>

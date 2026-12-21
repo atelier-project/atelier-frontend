@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { storeArtworkImages } from '@/services/artwork-images'
-import { mockApi } from '@/services/mock-api'
+
+import { api } from '@/services/api'
 import type { Artwork } from '@/types/artwork'
 import type { ScreenProps } from '@/types/screen'
 import { authHref } from '@/utils/auth-navigation'
@@ -24,10 +24,10 @@ const listLink = { href: '#/works/community', label: '커뮤니티' }
 
 type Photo = { id: string; source: string; file?: File }
 
-export function PostCompose({ work, state, update }: Pick<ScreenProps, 'state' | 'update'> & { work?: Artwork }) {
+export function PostCompose({ work, state }: Pick<ScreenProps, 'state'> & { work?: Artwork }) {
   const [title, setTitle] = useState(work?.title ?? '')
   const [description, setDescription] = useState(work?.description ?? '')
-  const [photos, setPhotos] = useState<Photo[]>(() => work?.images.map((source, index) => ({ id: String(index), source })) ?? [])
+  const [photos, setPhotos] = useState<Photo[]>(() => work?.images.map((source, index) => ({ id: work.imageIds?.[index] ?? String(index), source })) ?? [])
   const [selectedId, setSelectedId] = useState<string>()
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -88,20 +88,19 @@ export function PostCompose({ work, state, update }: Pick<ScreenProps, 'state' |
     setSaving(true)
     setError('')
     try {
-      const newSources = await storeArtworkImages(photos.flatMap((photo) => photo.file ? [photo.file] : []))
+      const imageIds = await Promise.all(photos.map(async photo => {
+        if (!photo.file) return photo.id
+        const data = new FormData()
+        data.append('file', photo.file)
+        const upload = await api<{ id: number }>('/posts/images', 'POST', data)
+        return String(upload.id)
+      }))
       if (!active.current) return
-      let nextSource = 0
-      const images = photos.map((photo) => photo.file ? newSources[nextSource++] : photo.source)
-      const now = new Date().toISOString()
-      const id = work?.id ?? crypto.randomUUID()
-      update(mockApi.saveWork({
-        id, authorId: userId, title: trimmedTitle, description: description.trim(), images,
-        type: 'community', price: 0, likes: work?.likes ?? 0, views: work?.views ?? 0,
-        createdAt: work ? work.createdAt : now, updatedAt: work ? now : undefined,
-      }, Boolean(work)))
-      location.hash = `/artwork/${id}`
-    } catch {
-      if (active.current) setError('사진을 브라우저에 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 시도해 주세요.')
+      const { id } = await api<{ id: number }>(work ? '/posts/' + work.id : '/posts', work ? 'PUT' : 'POST',
+        { title: trimmedTitle, description: description.trim(), imageIds })
+      if (active.current) location.hash = `/artwork/${id}`
+    } catch (cause) {
+      if (active.current) setError(cause instanceof Error ? cause.message : '게시글을 저장하지 못했어요.')
     } finally {
       saveInProgress.current = false
       if (active.current) setSaving(false)

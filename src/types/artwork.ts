@@ -6,6 +6,9 @@ export interface Artwork {
   title: string
   description: string
   images: string[]
+  imageIds?: string[]
+  comments?: number
+  liked?: boolean
   type: ArtworkType
   likes: number
   views: number

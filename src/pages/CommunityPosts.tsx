@@ -1,3 +1,5 @@
+import { api } from '@/services/api'
+import { mergePosts, type PostPage } from '@/services/community'
 import { CommunitySidebar } from '@/components/shared/CommunitySidebar'
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, Eye, Plus } from 'lucide-react'
@@ -16,26 +18,45 @@ type PostSort = 'latest' | 'likes' | 'views'
 
 const sortLabels: Record<PostSort, string> = { latest: '최신순', likes: '좋아요순', views: '조회수순' }
 const sampleAvatars = new Map(sampleMembers.map((member) => [member.id, member.avatarUrl]))
-export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly: boolean; state: MockState; toggleLike: (work: Artwork) => void }) {
+export function CommunityPosts({ state: base, toggleLike, popularOnly, revision }: { revision: number; popularOnly: boolean; state: MockState; toggleLike: (work: Artwork) => void }) {
   const [sort, setSort] = useState<PostSort>(popularOnly ? 'likes' : 'latest')
   const [query, setQuery] = useState('')
   const [multiplePhotos, setMultiplePhotos] = useState(false)
   const [limit, setLimit] = useState(pageSize)
   const more = useRef<HTMLDivElement>(null)
+  const [result, setResult] = useState<{ key: string; data: PostPage }>()
+  const loaded = useRef<{ key: string; revision: number; pages: PostPage[] } | null>(null)
+  const [error, setError] = useState('')
+  const key = new URLSearchParams({ keyword: query, sort, multiplePhotos: String(multiplePhotos),
+    popularOnly: String(popularOnly), format: 'screen', size: String(pageSize) }).toString()
+  const data = result?.key === key ? result.data : undefined
+  const state = mergePosts(base, data?.content ?? [])
+  const works = state.works
   const likeCount = (work: Artwork) => work.likes + (state.likes[work.id]?.length ?? 0)
-  const members = new Map(state.members.map((member) => [member.id, member]))
-  const searchTerms = query.normalize('NFC').trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const works = state.works.filter((work) => {
-    if (work.type !== 'community' || (multiplePhotos && work.images.length < 2) || (popularOnly && !likeCount(work))) return false
-    const searchText = [work.title, work.description, members.get(work.authorId)?.name].join(' ').normalize('NFC').toLowerCase()
-    return searchTerms.every((term) => searchText.includes(term))
-  }).sort((first, second) => {
-    const latestFirst = (second.createdAt ?? '').localeCompare(first.createdAt ?? '')
-    if (sort === 'likes') return likeCount(second) - likeCount(first) || latestFirst
-    if (sort === 'views') return second.views - first.views || latestFirst
-    return latestFirst
-  })
-  const hasMore = limit < works.length
+  const members = new Map(state.members.map(member => [member.id, member]))
+  const hasMore = Boolean(data?.hasNext && works.length >= limit)
+  useEffect(() => {
+    const controller = new AbortController()
+    const timeout = setTimeout(async () => {
+      try {
+        const cached = loaded.current
+        const pages = cached?.key === key && cached.revision === revision ? cached.pages.slice(0, limit / pageSize) : []
+        while (pages.length < limit / pageSize) {
+          const next = await api<PostPage>('/posts?' + key + '&page=' + pages.length, 'GET', undefined, controller.signal)
+          pages.push(next)
+          if (!next.hasNext) break
+        }
+        if (!controller.signal.aborted) {
+          loaded.current = { key, revision, pages }
+          setResult({ key, data: { ...pages[pages.length - 1], content: pages.flatMap(p => p.content) } })
+          setError('')
+        }
+      } catch (cause) {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : '목록을 불러올 수 없어요.')
+      }
+    }, 180)
+    return () => { clearTimeout(timeout); controller.abort() }
+  }, [key, limit, revision])
 
   useEffect(() => {
     if (!hasMore || !more.current || typeof IntersectionObserver === 'undefined') return
@@ -72,7 +93,7 @@ export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly
                 }}>{filter ? '사진 여러 장' : '전체 게시글'}</Button>
               ))}
             </div>
-            <span role="status">게시글 {works.length}개</span>
+            <span role="status">게시글 {data?.totalElements ?? 0}개</span>
           </div>
           <div className="community-posts-toolbar-end">
             <DropdownMenu.Root>
@@ -97,7 +118,9 @@ export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly
             </DropdownMenu.Root>
           </div>
         </BrowseHeader>
-        {works.length === 0 && <EmptyMessage>{searchTerms.length || multiplePhotos || popularOnly ? '조건에 맞는 게시글이 없어요.' : '아직 등록된 게시글이 없어요.'}</EmptyMessage>}
+        {error && <p role="alert">{error}</p>}
+        {!data && !error && <p role="status">불러오는 중…</p>}
+        {data && works.length === 0 && <EmptyMessage>{query.trim() || multiplePhotos || popularOnly ? '조건에 맞는 게시글이 없어요.' : '아직 등록된 게시글이 없어요.'}</EmptyMessage>}
         <div className="browse-grid">
           {works.slice(0, limit).map((work) => {
             const author = members.get(work.authorId)

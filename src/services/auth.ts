@@ -1,3 +1,4 @@
+import { api, demo } from './api'
 import type { Member } from '@/types/artwork'
 
 export type VerificationChannel = 'phone' | 'email'
@@ -22,22 +23,6 @@ export class AuthApiError extends Error {
 }
 
 const baseUrl = import.meta.env.VITE_AUTH_API_BASE_URL?.trim().replace(/\/$/, '')
-const demoEnabled = import.meta.env.DEV || !baseUrl
-const demoSessionKey = 'atelier-demo-session'
-const demoMember: Member = { id: 'ssafy', name: 'SSAFY', bio: 'Atelier 개발용 계정입니다.' }
-
-function hasDemoSession() {
-  try { return demoEnabled && sessionStorage.getItem(demoSessionKey) === demoMember.id }
-  catch { return false }
-}
-
-function setDemoSession(active: boolean) {
-  try {
-    if (active) sessionStorage.setItem(demoSessionKey, demoMember.id)
-    else sessionStorage.removeItem(demoSessionKey)
-  } catch { /* Browsers may block session storage. */ }
-}
-
 // The paths and response shape are the frontend integration boundary until the backend contract is agreed.
 const paths = {
   login: '/login',
@@ -78,29 +63,21 @@ async function request<T>(path: string, body?: object, method = 'POST'): Promise
 }
 
 export const authApi = {
-  configured: Boolean(baseUrl) || demoEnabled,
+  configured: Boolean(baseUrl) || demo,
+  startDemo: () => api<Member>('/demo/session', 'POST'),
   async login(identifier: string, password: string) {
-    if (demoEnabled && identifier === demoMember.id) {
-      if (password !== 'ssafy') throw new AuthApiError('입력한 정보를 확인해 주세요.', 401)
-      setDemoSession(true)
-      return demoMember
-    }
     const result = await request<{ member: Member }>(paths.login, { identifier, password })
     if (!result?.member?.id || !result.member.name) throw new AuthApiError('로그인 응답에 회원 정보가 없습니다.')
-    setDemoSession(false)
     return result.member
   },
   async me() {
-    if (hasDemoSession()) return demoMember
+    if (demo) return api<Member>('/demo/session')
     const result = await request<{ member: Member }>(paths.me, undefined, 'GET')
     if (!result?.member?.id || !result.member.name) throw new AuthApiError('회원 응답에 회원 정보가 없습니다.')
     return result.member
   },
   logout: () => {
-    if (hasDemoSession()) {
-      setDemoSession(false)
-      return Promise.resolve()
-    }
+    if (demo) return api<void>('/demo/session', 'DELETE')
     return request<void>(paths.logout)
   },
   register: (data: RegisterRequest) => request<void>(paths.register, data),

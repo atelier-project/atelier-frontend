@@ -12,6 +12,7 @@ import type { FormEvent } from 'react'
 import { categories } from '@/services/catalog'
 import { koreanTime, won } from '@/utils/format'
 import type { Artwork } from '@/types/artwork'
+import { mutate } from '@/services/api'
 import { mockApi } from '@/services/mock-api'
 import type { ScreenProps } from '@/types/screen'
 import { DetailLayout } from '@/components/shared/DetailLayout'
@@ -24,6 +25,8 @@ import { authHref } from '@/utils/auth-navigation'
 export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps & { work: Artwork }) {
   const [slide, setSlide] = useState(0)
   const [note, setNote] = useState('')
+  const [recommended, setRecommended] = useState(false)
+  const [commentLimit, setCommentLimit] = useState(20)
   const [commentText, setCommentText] = useState('')
   const counted = useRef(false)
   const community = work.type === 'community'
@@ -37,7 +40,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
   useEffect(() => {
     if (counted.current) return
     counted.current = true
-    update(community ? mockApi.viewCommunityPost(work.id) : mockApi.viewWork(work.id))
+    if (!community) update(mockApi.viewWork(work.id))
   }, [community, update, work.id])
 
   function trade(event: FormEvent<HTMLFormElement>) {
@@ -73,7 +76,12 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
             <a href={`#/profile/${work.authorId}`}>{author?.name ?? '알 수 없는 작성자'}</a>
             <p>{work.createdAt && <time dateTime={work.createdAt}>{koreanTime(work.createdAt)}</time>}{work.updatedAt && <span>{work.createdAt ? ' · ' : ''}수정됨</span>}</p>
           </div>
-          {userId === work.authorId && <Button asChild variant="ghost" size="sm"><a href={`#/compose/${work.id}`}>수정</a></Button>}
+          {userId === work.authorId && <>
+            <Button asChild variant="ghost" size="sm"><a href={`#/compose/${work.id}`}>수정</a></Button>
+            <Button variant="ghost" size="sm" onClick={async () => {
+              if (confirm('게시글을 삭제하시겠습니까?') && await mutate('/posts/' + work.id, 'DELETE')) location.hash = '/works/community'
+            }}>삭제</Button>
+          </>}
         </header>
         <div className="community-detail-body">
           <p className="community-detail-kicker">커뮤니티</p>
@@ -86,22 +94,46 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
           <span><Eye size={18} aria-hidden="true" /> 조회 {work.views}</span>
         </div>
         <section id="post-comments" className="community-detail-comments" aria-labelledby="post-comments-title">
-          <h2 id="post-comments-title">댓글 <span>{comments.length}</span></h2>
-          {comments.length ? <ul className="community-detail-comment-list">{comments.map((comment) => {
+          <div className="flex items-center justify-between">
+            <h2 id="post-comments-title">댓글 <span>{comments.length}</span></h2>
+            <select aria-label="댓글 정렬" value={recommended ? 'likes' : 'latest'} onChange={event => {
+              setRecommended(event.target.value === 'likes')
+              setCommentLimit(20)
+            }}>
+              <option value="latest">최신순</option><option value="likes">추천순</option>
+            </select>
+          </div>
+          {comments.length ? <ul className="community-detail-comment-list">{(recommended
+            ? [...comments].sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)) : comments).slice(0, commentLimit).map((comment) => {
             const member = state.members.find((item) => item.id === comment.authorId)
             return <li key={comment.id}>
               <a className="community-detail-avatar community-detail-comment-avatar" href={`#/profile/${comment.authorId}`} aria-label={`${member?.name ?? '작성자'} 프로필`}>
                 {member?.avatarUrl ? <img src={member.avatarUrl} alt="" /> : member?.name.slice(0, 1) ?? '?'}
               </a>
               <div><a className="community-detail-comment-author" href={`#/profile/${comment.authorId}`}>{member?.name ?? '알 수 없는 작성자'}</a><p>{comment.text}</p></div>
-              {comment.authorId === userId && <Button variant="ghost" size="sm" onClick={() => update(mockApi.deleteComment(work.id, comment.id, userId))}>삭제</Button>}
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" size="sm" aria-pressed={comment.liked} onClick={() => {
+                  if (!userId) { location.hash = authHref('login'); return }
+                  void mutate(`/posts/${work.id}/comments/${comment.id}/like`, comment.liked ? 'DELETE' : 'PUT')
+                }}>좋아요 {comment.likes ?? 0}</Button>
+                {comment.authorId === userId && <>
+                  <Button variant="ghost" size="sm" onClick={() => {
+                    const content = prompt('댓글 수정', comment.text)?.trim()
+                    if (content && content !== comment.text) void mutate(`/posts/${work.id}/comments/${comment.id}`, 'PUT', { content })
+                  }}>수정</Button>
+                  <Button variant="ghost" size="sm" onClick={() => {
+                    if (confirm('댓글을 삭제하시겠습니까?')) void mutate(`/posts/${work.id}/comments/${comment.id}`, 'DELETE')
+                  }}>삭제</Button>
+                </>}
+              </div>
             </li>
           })}</ul> : <p className="community-detail-empty">첫 댓글로 이야기를 시작해 보세요.</p>}
-          {userId ? <form className="community-detail-comment-form" onSubmit={(event) => {
+          {commentLimit < comments.length && <Button variant="outline" onClick={() => setCommentLimit(commentLimit + 20)}>댓글 더 보기</Button>}
+          {userId ? <form className="community-detail-comment-form" onSubmit={async (event) => {
             event.preventDefault()
             const text = commentText.trim()
             if (!text || text.length > 1000) return
-            update(mockApi.addEntry('comments', work.id, userId, text))
+            if (!await mutate('/posts/' + work.id + '/comments', 'POST', { content: text })) return
             setCommentText('')
           }}>
             <Label htmlFor="post-comment-input" className="sr-only">댓글 내용</Label>

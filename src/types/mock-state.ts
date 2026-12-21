@@ -1,12 +1,19 @@
 import type { Artwork, Member } from './artwork'
 
-interface Entry {
+export interface Entry {
+  likes?: number
+  liked?: boolean
   id: string
   authorId: string
   text: string
 }
 
 export interface MockState {
+  studios?: typeof import('@/services/catalog').studios
+  prompts?: typeof import('@/services/catalog').prompts
+  exhibitions?: typeof import('@/services/catalog').exhibitions
+  highlights?: Artwork[]
+  artists?: { id: string; name: string; workCount: number; previewWorks: { id: string; title: string; image: string }[] }[]
   authVersion: number
   works: Artwork[]
   members: Member[]

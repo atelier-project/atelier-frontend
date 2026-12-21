@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button'
 import { studios } from '@/services/catalog'
 import type { MockState } from '@/types/mock-state'
 
-const regions = [...new Set(studios.map((studio) => studio.region))]
-
 export function Studios({ state }: { state: MockState }) {
   const [query, setQuery] = useState('')
   const [region, setRegion] = useState('')
   const search = query.trim().normalize().toLowerCase()
-  const results = studios.filter((studio) => (!region || region === studio.region)
+  const catalog = state.studios ?? studios
+  const regions = [...new Set(catalog.map(studio => studio.region))]
+  const results = catalog.filter((studio) => (!region || region === studio.region)
     && studio.name.normalize().toLowerCase().includes(search))
 
   return (
@@ -41,7 +41,7 @@ export function Studios({ state }: { state: MockState }) {
                 <h2>{studio.name}</h2>
               </a>
               <p>{studio.meeting}</p>
-              <p>멤버 {studio.members + (state.joined[studio.id]?.length ?? 0)}명</p>
+              <p>멤버 {studio.members}명</p>
             </article>
           ))}
         </div>

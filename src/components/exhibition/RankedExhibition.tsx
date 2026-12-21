@@ -7,8 +7,8 @@ import type { MockState } from '@/types/mock-state'
 const wrap = (index: number, count: number) => (index % count + count) % count
 
 export function RankedExhibition({ state }: { state: MockState }) {
-  const ranked = state.works.filter((work) => work.images.length > 0)
-    .map((work) => ({ work, likes: work.likes + (state.likes[work.id]?.length ?? 0) }))
+  const ranked = (state.highlights ?? state.works).filter((work) => work.images.length > 0)
+    .map((work) => ({ work, likes: state.highlights ? work.likes : work.likes + (state.likes[work.id]?.length ?? 0) }))
     .sort((a, b) => b.likes - a.likes)
     .slice(0, 10)
   const [selected, setSelected] = useState(0)

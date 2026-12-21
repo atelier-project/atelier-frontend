@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { demo } from '@/services/api'
 import { ArrowRight, Heart, MessageCircle } from 'lucide-react'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -91,6 +92,12 @@ export function LoginScreen({ query, userId, onAuthenticated }: {
       <FormError message={error} />
       <Button size="lg" disabled={pending}>{pending ? '로그인 중…' : '로그인'} <ArrowRight size={17} aria-hidden="true" /></Button>
     </form>
+    {demo && <Button variant="outline" disabled={pending} onClick={async () => {
+      setPending(true)
+      try { onAuthenticated(await authApi.startDemo()); setRedirect(true) }
+      catch (error) { setError(errorMessage(error)) }
+      finally { setPending(false) }
+    }}>체험 계정으로 시작하기</Button>}
     <a className="auth-subtle-link" href={authHref('reset-password', returnTo)}>비밀번호를 잊으셨나요?</a>
     <div className="auth-divider"><span>처음 오셨나요?</span></div>
     <Button asChild variant="outline" size="lg" className="auth-secondary-button"><a href={authHref('signup', returnTo)}>회원가입</a></Button>

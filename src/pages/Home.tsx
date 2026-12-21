@@ -63,11 +63,11 @@ function StudioHighlights({ state }: { state: MockState }) {
     <>
       <p className="studio-intro">함께 그림을 그리고 서로의 작업을 나누는 모임이에요.</p>
       <div className="studio-strip">
-        {studios.map((studio) => (
+        {(state.studios ?? studios).map((studio) => (
           <a key={studio.id} className="studio-preview" href={'#/studio/' + studio.id}>
             <div className="studio-preview-image"><LoadingImage src={studio.image} alt="" loading="lazy" /></div>
             <div className="studio-preview-copy">
-              <span><MapPin size={13} aria-hidden="true" /> {studio.region} · 멤버 {studio.members + (state.joined[studio.id]?.length ?? 0)}명</span>
+              <span><MapPin size={13} aria-hidden="true" /> {studio.region} · 멤버 {studio.members}명</span>
               <h3>{studio.name}</h3>
               <p>{studio.description}</p>
             </div>
@@ -99,7 +99,7 @@ function HomeHighlights({ state, section }: { state: MockState; section: HomeSec
 }
 
 function FeaturedArtists({ state }: { state: MockState }) {
-  const artists = state.members.flatMap((member) => {
+  const artists = state.artists?.map(a => ({ member: a, workCount: a.workCount, previewWorks: a.previewWorks.map(w => ({ id: w.id, images: [w.image] })) })) ?? state.members.flatMap((member) => {
     const works = state.works.filter((work) => work.authorId === member.id && work.images.length > 0)
     return works.length ? [{ member, previewWorks: works.slice(0, 3), workCount: works.length }] : []
   }).slice(0, 5)
@@ -136,7 +136,7 @@ function FeedPost({ work, state, onLike }: { work: Artwork; state: MockState; on
   const author = state.members.find((member) => member.id === work.authorId)
   const likes = state.likes[work.id] ?? []
   const liked = state.userId !== null && likes.includes(state.userId)
-  const comments = state.comments[work.id]?.length ?? 0
+  const comments = work.comments ?? state.comments[work.id]?.length ?? 0
   const cover = work.images[0]
   const remaining = work.images.length - 1
 
