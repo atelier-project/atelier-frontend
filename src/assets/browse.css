@@ -24,7 +24,6 @@
 .browse-toolbar-start, .browse-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .browse-toolbar-start { gap: 12px; }
 .browse-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 24px clamp(12px, 1.5vw, 24px); }
-.browse-filters :is(button[aria-pressed="true"], a[aria-current="page"]) { color: var(--selection-ink); }
 .browse-filters :is(button, a):hover { background: transparent; }
 .browse-art-grid .art-image { aspect-ratio: 4 / 3; }
 .browse-art-grid .art-image .loading-image { height: 100%; }

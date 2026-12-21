@@ -266,11 +266,12 @@ export function Home({ state, anchor, toggleLike }: { state: MockState; anchor: 
 
   useEffect(() => {
     if (!feedJump) return
-    document.getElementById('feed')?.scrollIntoView()
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById('feed')?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
   }, [feedJump])
 
   return (
-    <main id="main" className="atelier-home">
+    <main id="main" className="atelier-home" data-feed-jump={feedJump > 0}>
       <ArtisticBackground />
       <div id="discovery" className="wrap">
         <nav id="features" className="feature-tiles" aria-label="아틀리에 둘러보기">
@@ -281,7 +282,7 @@ export function Home({ state, anchor, toggleLike }: { state: MockState; anchor: 
                 setSelection({ anchor, section: key })
                 if (key === 'community') setFeedJump((count) => count + 1)
               }}>
-                <Icon size={21} aria-hidden="true" /><span>{title}</span>
+                <span className="feature-label"><Icon size={21} aria-hidden="true" />{title}</span>
               </button>
             )
           })}
