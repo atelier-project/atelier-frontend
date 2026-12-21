@@ -1,21 +1,21 @@
 import { useId } from 'react'
 
-const paints = [
-  { color: '#41cedd', left: '36%', angle: 0 },
-  { color: '#ff929b', left: '63%', angle: 76 },
-  { color: '#ffc147', left: '48%', angle: 175 },
-  { color: '#988aff', left: '31%', angle: 230 },
-  { color: '#64d69b', left: '68%', angle: 315 },
+import type { PaintLayer } from './usePaint'
+
+const positions = [
+  { left: '36%', angle: 0 },
+  { left: '63%', angle: 76 },
+  { left: '48%', angle: 175 },
+  { left: '31%', angle: 230 },
+  { left: '68%', angle: 315 },
 ]
 
-export function PaintLayers({ count }: { count: number }) {
+export function PaintLayers({ layers }: { layers: PaintLayer[] }) {
   const prefix = useId()
-  const layers = Math.min(count, 3)
-  return Array.from({ length: layers }, (_, i) => {
-    const id = count - layers + i
-    const { color, left, angle } = paints[id % paints.length]
+  return layers.map(({ id, color }) => {
+    const { left, angle } = positions[id % positions.length]
     return <svg key={id} aria-hidden="true" className="paint-splash" viewBox="0 0 100 100"
-      style={{ left, color, width: 66, height: 56 }}>
+      style={{ left, color }}>
       <defs>
         <filter id={`wash-${prefix}-${id}`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="4" seed={id + 1} result="grain" />

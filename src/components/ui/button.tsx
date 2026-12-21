@@ -4,7 +4,7 @@ import { cn } from "@/utils/cn"
 import { Slot } from "radix-ui"
 import { PaintLayers } from "./PaintLayers"
 
-const paintCounts = new Map<string, number>()
+import { usePaint } from "./usePaint"
 
 const buttonVariants = cva(
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -56,7 +56,7 @@ function Button({
   }) {
   const Comp = asChild ? Slot.Root : "button"
   const painted = (variant === "default" || variant === "outline") && !size?.startsWith("icon")
-  const [count, setCount] = React.useState(() => paintKey ? paintCounts.get(paintKey) ?? 0 : 0)
+  const { layers, addPaint } = usePaint(paintKey)
 
   return (
     <Comp
@@ -65,13 +65,12 @@ function Button({
       data-size={size}
       className={cn(buttonVariants({ variant, size, className }), painted && "paint-button")}
       onClick={painted ? event => {
-        if (paintKey) paintCounts.set(paintKey, count + 1)
-        setCount(count + 1)
+        addPaint()
         onClick?.(event)
       } : onClick}
       {...props}
     >
-      {painted && count > 0 && <PaintLayers count={count} />}
+      {painted && layers.length > 0 && <PaintLayers layers={layers} />}
       <Slot.Slottable>{children}</Slot.Slottable>
     </Comp>
   )

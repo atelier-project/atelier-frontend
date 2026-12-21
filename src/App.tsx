@@ -2,6 +2,9 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { PaintLayers } from '@/components/ui/PaintLayers'
+import { PagePaint } from '@/components/shared/PagePaint'
+import { usePaint } from '@/components/ui/usePaint'
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@/components/ui/navigation-menu'
 import type { Artwork } from '@/types/artwork'
 import { mockApi } from '@/services/mock-api'
@@ -37,6 +40,17 @@ const info = {
       ['작품 등록', '본인이 제작했거나 게시 권한이 있는 작품을 등록하고, 다른 창작자의 권리를 존중해주세요.'],
     ],
   },
+}
+
+function PaintedNavItem({ href, label, active }: { href: string; label: string; active: boolean }) {
+  const { layers, addPaint } = usePaint(href)
+  return <NavigationMenuItem>
+    <NavigationMenuLink href={href} className="relative isolate hover:bg-transparent"
+      aria-current={active ? 'page' : undefined} onClick={addPaint}>
+      <PaintLayers layers={layers} />
+      {label}
+    </NavigationMenuLink>
+  </NavigationMenuItem>
 }
 
 export function App() {
@@ -177,11 +191,13 @@ export function App() {
           <a className="wordmark" href="#"><img src={logo} alt="Atelier 홈" /></a>
           <NavigationMenu viewport={false} aria-label="주 메뉴" className="site-navigation">
             <NavigationMenuList>
-              <NavigationMenuItem><NavigationMenuLink href="#/works/community" aria-current={page === 'works' && id === 'community' ? 'page' : undefined}>커뮤니티</NavigationMenuLink></NavigationMenuItem>
-              <NavigationMenuItem><NavigationMenuLink href="#/studios" aria-current={page === 'studios' ? 'page' : undefined}>작업실</NavigationMenuLink></NavigationMenuItem>
-              <NavigationMenuItem><NavigationMenuLink href="#/works/sale" aria-current={page === 'works' && (id === 'sale' || id === 'auction') ? 'page' : undefined}>아트마켓</NavigationMenuLink></NavigationMenuItem>
-              <NavigationMenuItem><NavigationMenuLink href="#/notice" aria-current={page === 'notice' ? 'page' : undefined}>공지사항</NavigationMenuLink></NavigationMenuItem>
-              <NavigationMenuItem><NavigationMenuLink href="#/faq" aria-current={page === 'faq' ? 'page' : undefined}>FAQ</NavigationMenuLink></NavigationMenuItem>
+              {[
+                { href: '#/works/community', label: '커뮤니티', active: page === 'works' && id === 'community' },
+                { href: '#/studios', label: '작업실', active: page === 'studios' },
+                { href: '#/works/sale', label: '아트마켓', active: page === 'works' && (id === 'sale' || id === 'auction') },
+                { href: '#/notice', label: '공지사항', active: page === 'notice' },
+                { href: '#/faq', label: 'FAQ', active: page === 'faq' },
+              ].map(item => <PaintedNavItem key={item.href} {...item} />)}
             </NavigationMenuList>
           </NavigationMenu>
           <div className="header-actions">
@@ -189,13 +205,13 @@ export function App() {
               <Button asChild variant="ghost"><a href="#/me">마이페이지</a></Button>
               <Button variant="ghost" onClick={logout}>로그아웃</Button>
             </> : <Button asChild paintKey="header-login"><a href={authHref('login')}>로그인</a></Button>}
-            {user && <Button asChild paintKey={`header-compose-${user.id}`}><a href="#/compose">?? ??</a></Button>}
           </div>
         </div>
       </header>}
       {authError && <Alert variant="destructive" role="alert"><AlertDescription>{authError}</AlertDescription></Alert>}
       {!saved && <Alert role="status"><AlertDescription>브라우저 저장 공간을 사용할 수 없어 새로고침하면 변경사항이 사라질 수 있습니다.</AlertDescription></Alert>}
       <Suspense fallback={<ScreenSkeleton page={page} />}>{screen}</Suspense>
+      <PagePaint />
       {!authPage && <footer className="site-footer">
         <div className={`wrap footer-inner${shellWidth}`}>
           <div><a href="#" className="wordmark"><img src={logo} alt="Atelier 홈" /></a><p>커뮤니티 · 전시관 · 작업실 · 아트마켓</p></div>
