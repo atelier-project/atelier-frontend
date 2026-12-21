@@ -35,8 +35,8 @@ function ArtisticBackground() {
         <h1>예술이 머무는<br />우리의 공간.</h1>
         <p>작품을 나누고, 함께 그리며, 새로운 시선을 만나는 곳.</p>
         <div className="actions">
-          <Button asChild size="lg"><a href="#/works/community">커뮤니티 둘러보기 <span aria-hidden="true">↗</span></a></Button>
-          <Button asChild size="lg" variant="outline"><a href="#exhibitions">우수작 보기 <span aria-hidden="true">→</span></a></Button>
+          <Button paintKey="home-community" asChild size="lg"><a href="#/works/community">커뮤니티 둘러보기 <span aria-hidden="true">↗</span></a></Button>
+          <Button paintKey="home-exhibitions" asChild size="lg" variant="outline"><a href="#exhibitions">우수작 보기 <span aria-hidden="true">→</span></a></Button>
         </div>
       </div>
     </section>
