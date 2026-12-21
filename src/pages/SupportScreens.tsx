@@ -63,7 +63,8 @@ export function NoticeList({ page, query }: { page: number; query: string }) {
   }
 
   return (
-    <DetailLayout title="공지사항" className="support-notice-page">
+    <main id="main" className="wrap detail support-notice-page">
+      <h1>공지사항</h1>
       <form key={query} className="support-notice-filters" role="search" aria-label="공지사항 검색" onSubmit={(event) => {
         event.preventDefault()
         const next = new URLSearchParams()
@@ -111,7 +112,7 @@ export function NoticeList({ page, query }: { page: number; query: string }) {
           </nav>}
         </>
       )}</SupportContent>
-    </DetailLayout>
+    </main>
   )
 }
 

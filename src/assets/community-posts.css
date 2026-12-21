@@ -5,7 +5,6 @@
   justify-content: space-between;
   gap: 12px;
 }
-.community-posts.wrap { max-width: 1440px; width: calc(100% - clamp(36px, 6vw, 96px)); }
 .community-posts.section {
   display: grid;
   grid-template-columns: clamp(145px, 14vw, 190px) minmax(0, 1fr);
@@ -106,7 +105,7 @@
 .post-detail-content { white-space: pre-wrap; overflow-wrap: anywhere; }
 .detail:has(.post-gallery) h1 { overflow-wrap: anywhere; }
 
-.community-detail.wrap { max-width: 1280px; width: calc(100% - clamp(36px, 6vw, 96px)); padding-block: 30px 88px; }
+.community-detail.wrap { padding-block: 30px 88px; }
 .community-detail-back { display: inline-flex; margin-bottom: 20px; color: #68615b; font-size: .875rem; }
 .community-detail-back:hover { color: var(--selection-ink); }
 .community-detail-layout { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr); align-items: start; gap: clamp(28px, 4vw, 56px); }
@@ -183,7 +182,7 @@
 }
 
 @media (max-width: 640px) {
-  .community-detail.wrap { width: calc(100% - 32px); padding-block: 20px 60px; }
+  .community-detail.wrap { padding-block: 20px 60px; }
   .community-detail-author { padding: 16px; }
   .community-detail-body { padding: 24px 16px 28px; }
   .community-detail-engagement { gap: 8px 14px; padding-inline: 16px; }

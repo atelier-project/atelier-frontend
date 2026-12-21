@@ -1,0 +1,9 @@
+html {
+  scrollbar-gutter: stable;
+}
+
+.wrap {
+  width: calc(100% - clamp(36px, 6vw, 96px));
+  max-width: 1440px;
+  margin-inline: auto;
+}

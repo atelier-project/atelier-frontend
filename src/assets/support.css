@@ -66,13 +66,12 @@
 .support-detail section ul { display: grid; gap: 6px; margin-block-start: 6px; }
 .support-body { white-space: pre-wrap; overflow-wrap: anywhere; }
 .support-adjacent { display: grid; gap: 8px; border-top: 1px solid var(--border); padding-block-start: 14px; }
-.support-notice-page.detail { padding-block-start: clamp(20px, 3vw, 36px); }
+.support-notice-page.detail, .support-faq-page.detail { padding-block-start: clamp(20px, 3vw, 36px); }
 .support-notice-page.detail > h1:not(.type-exhibition):not(.type-editorial),
 .support-faq-page.detail > h1:not(.type-exhibition):not(.type-editorial) { font-family: var(--font-display); }
-.support-faq-page.wrap { max-width: 740px; padding-block-start: clamp(44px, 8vw, 104px); }
+.support-notice-page.detail > h1:first-child,
 .support-faq-page.detail > h1 {
   margin: 0 0 clamp(22px, 4vw, 36px);
-  text-align: center;
 }
 .support-faqs { border-block: 1px solid var(--border); }
 .support-faqs [data-slot="accordion-trigger"] {
