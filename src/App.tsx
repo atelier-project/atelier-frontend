@@ -51,6 +51,8 @@ export function App() {
   const user = state.members.find((member) => member.id === state.userId)
   const work = state.works.find((item) => item.id === id)
   const authPage = page === 'login' || page === 'signup' || page === 'reset-password'
+  const shellWidth = page === 'works' || page === 'studios' ? ' shell-wide'
+    : page === 'artwork' && work?.type === 'community' ? ' shell-community-detail' : ''
 
   useEffect(() => {
     const handleRoute = () => setRoute(location.hash.slice(1))
@@ -171,7 +173,7 @@ export function App() {
   return (
     <>
       {!authPage && <header className="site-header">
-        <div className={`wrap header-inner${page === 'works' || page === 'studios' ? ' header-inner-wide' : ''}`}>
+        <div className={`wrap header-inner${shellWidth}`}>
           <a className="wordmark" href="#"><img src={logo} alt="Atelier 홈" /></a>
           <NavigationMenu viewport={false} aria-label="주 메뉴" className="site-navigation">
             <NavigationMenuList>
@@ -195,7 +197,7 @@ export function App() {
       {!saved && <Alert role="status"><AlertDescription>브라우저 저장 공간을 사용할 수 없어 새로고침하면 변경사항이 사라질 수 있습니다.</AlertDescription></Alert>}
       <Suspense fallback={<ScreenSkeleton page={page} />}>{screen}</Suspense>
       {!authPage && <footer className="site-footer">
-        <div className="wrap footer-inner">
+        <div className={`wrap footer-inner${shellWidth}`}>
           <div><a href="#" className="wordmark"><img src={logo} alt="Atelier 홈" /></a><p>커뮤니티 · 전시관 · 작업실 · 아트마켓</p></div>
           <nav aria-label="서비스 안내">
             <Button asChild variant="link" className="px-0"><a href="#/notice">공지사항</a></Button>

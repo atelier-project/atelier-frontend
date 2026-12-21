@@ -94,7 +94,8 @@ button { cursor: pointer; }
 .muted { color: var(--foreground); font: 400 var(--type-caption) var(--font-sans); }
 .site-header { background: white; position: relative; z-index: 2; }
 .header-inner { min-height: 74px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 26px; }
-.header-inner-wide.wrap { max-width: 1440px; width: calc(100% - clamp(36px, 6vw, 96px)); }
+.shell-wide.wrap { max-width: 1440px; width: calc(100% - clamp(36px, 6vw, 96px)); }
+.shell-community-detail.wrap { max-width: 1280px; width: calc(100% - clamp(36px, 6vw, 96px)); }
 .wordmark { display: block; width: min(172px, 100%); }
 .wordmark img { display: block; width: 100%; height: auto; }
 .header-actions, .site-footer nav { display: flex; align-items: center; gap: 28px; }
@@ -453,6 +454,7 @@ button.feature-tile { cursor: pointer; }
 }
 @media (max-width: 660px) {
   .wrap { width: calc(100% - 36px); }
+  .shell-community-detail.wrap { width: calc(100% - 32px); }
   .header-actions { gap: 9px; }
   .header-actions [data-slot="button"] { min-height: 38px; padding: 7px 9px; gap: 4px; }
   .wordmark { width: min(121px, 100%); }
