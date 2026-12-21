@@ -27,7 +27,7 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
   const searchTerms = query.normalize('NFC').trim().toLowerCase().split(/\s+/).filter(Boolean)
   const works = state.works.filter((work) => {
     if (work.type !== 'community' || (multiplePhotos && work.images.length < 2) || (popularOnly && !likeCount(work))) return false
-    const searchText = [work.title, members.get(work.authorId)?.name].join(' ').normalize('NFC').toLowerCase()
+    const searchText = [work.title, work.description, members.get(work.authorId)?.name].join(' ').normalize('NFC').toLowerCase()
     return searchTerms.every((term) => searchText.includes(term))
   }).sort((first, second) => {
     const latestFirst = (second.createdAt ?? '').localeCompare(first.createdAt ?? '')
@@ -59,7 +59,7 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
               setPopularOnly(popular)
               setSort(popular ? 'likes' : 'latest')
               setLimit(pageSize)
-            }}>{popular ? '인기 작품' : '전체 작품'}</button>
+            }}>{popular ? '인기 게시글' : '전체 게시글'}</button>
           ))}
         </div>
         <nav aria-label="창작 활동">
@@ -74,29 +74,29 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
       </aside>
       <div className="community-posts-content">
         <BrowseHeader
-          title={popularOnly ? '인기 작품' : '모두의 작품'}
-          placeholder="작품 제목 또는 작가 이름"
+          title={popularOnly ? '인기 게시글' : '커뮤니티 게시글'}
+          placeholder="제목, 내용 또는 작성자 이름"
           query={query}
           onQueryChange={(value) => {
             setQuery(value)
             setLimit(pageSize)
           }}
-          action={state.userId ? <Button asChild><a href="#/compose"><Plus /> 작품 등록</a></Button> : undefined}
+          action={state.userId ? <Button asChild><a href="#/compose"><Plus /> 글쓰기</a></Button> : undefined}
         >
           <div className="browse-toolbar-start">
-            <div className="browse-filters" role="group" aria-label="작품 사진 필터">
+            <div className="browse-filters" role="group" aria-label="게시글 사진 필터">
               {[false, true].map((filter) => (
                 <Button key={String(filter)} type="button" variant="ghost" size="sm" aria-pressed={multiplePhotos === filter} onClick={() => {
                   setMultiplePhotos(filter)
                   setLimit(pageSize)
-                }}>{filter ? '사진 여러 장' : '전체 작품'}</Button>
+                }}>{filter ? '사진 여러 장' : '전체 게시글'}</Button>
               ))}
             </div>
-            <span role="status">작품 {works.length}개</span>
+            <span role="status">게시글 {works.length}개</span>
           </div>
           <div className="community-posts-toolbar-end">
             <DropdownMenu.Root>
-              <DropdownMenu.Trigger type="button" className="community-posts-sort" aria-label={`작품 정렬: ${sortLabels[sort]}`}>
+              <DropdownMenu.Trigger type="button" className="community-posts-sort" aria-label={`게시글 정렬: ${sortLabels[sort]}`}>
                 {sortLabels[sort]} <ChevronDown size={14} aria-hidden="true" />
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
@@ -117,7 +117,7 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
             </DropdownMenu.Root>
           </div>
         </BrowseHeader>
-        {works.length === 0 && <EmptyMessage>{searchTerms.length || multiplePhotos || popularOnly ? '조건에 맞는 작품이 없어요.' : '아직 등록된 작품이 없어요.'}</EmptyMessage>}
+        {works.length === 0 && <EmptyMessage>{searchTerms.length || multiplePhotos || popularOnly ? '조건에 맞는 게시글이 없어요.' : '아직 등록된 게시글이 없어요.'}</EmptyMessage>}
         <div className="browse-grid">
           {works.slice(0, limit).map((work) => {
             const author = members.get(work.authorId)
@@ -152,7 +152,7 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
           })}
         </div>
         {hasMore && <div className="community-posts-more" ref={more}>
-          <Button variant="outline" onClick={() => setLimit(limit + pageSize)}>작품 더 보기</Button>
+          <Button variant="outline" onClick={() => setLimit(limit + pageSize)}>게시글 더 보기</Button>
         </div>}
       </div>
     </main>

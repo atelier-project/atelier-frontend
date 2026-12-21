@@ -72,7 +72,7 @@ export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: st
   if (!prompt) return <DetailLayout title="그림 주제를 찾을 수 없습니다" />
   const userId = state.userId
   const submissions = state.submissions[id] ?? []
-  const myWorks = state.works.filter((work) => work.authorId === userId && work.type === 'community')
+  const myWorks = state.works.filter((work) => work.authorId === userId && work.type === 'community' && work.images.length > 0)
   return <DetailLayout title={prompt.title} description={prompt.description} titleClassName="type-editorial">
     <Card className="surface stack">
       <h2>{prompt.label}</h2>

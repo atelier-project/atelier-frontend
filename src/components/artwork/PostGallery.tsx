@@ -19,6 +19,11 @@ export function PostGallery({ work, href }: { work: Artwork; href?: string }) {
     </>
   )
 
+  if (!count) return href ? <a className="post-gallery post-gallery-text-only" href={href} aria-label={`${work.title} 게시글 보기`}>
+    <span>커뮤니티 이야기</span>
+    <p>{work.description}</p>
+  </a> : null
+
   if (href) return (
     <div className="post-gallery">
       <a href={href} aria-label={`${work.title} 상세 보기`}><LoadingImage key={index} src={image} alt={alt} loading="lazy" /></a>
@@ -35,10 +40,13 @@ export function PostGallery({ work, href }: { work: Artwork; href?: string }) {
         </DialogTrigger>
         {controls}
       </div>
-      {count > 1 && <div className="post-gallery-dots" role="group" aria-label={`전체 ${count}장 중 ${index + 1}번째 사진`}>
-        {work.images.map((_, position) => (
-          <button key={position} type="button" aria-label={`${position + 1}번째 사진`} aria-pressed={index === position} onClick={() => setSlide(position)} />
+      {count > 1 && <div className="post-gallery-thumbnails" role="group" aria-label={`전체 ${count}장 중 ${index + 1}번째 사진`}>
+        {work.images.map((source, position) => (
+          <button key={source + position} type="button" aria-label={`${position + 1}번째 사진 보기`} aria-pressed={index === position} onClick={() => setSlide(position)}>
+            <LoadingImage src={source} alt="" loading="lazy" />
+          </button>
         ))}
+        <span className="post-gallery-position" aria-live="polite">{index + 1} / {count}</span>
       </div>}
       <DialogContent className="post-gallery-dialog" aria-describedby={undefined}>
         <DialogTitle className="sr-only">{work.title}</DialogTitle>

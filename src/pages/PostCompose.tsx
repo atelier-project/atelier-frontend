@@ -20,7 +20,7 @@ const maxPhotoSize = 10 * 1024 * 1024
 const photoTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 const maxTitleLength = 100
 const maxContentLength = 2000
-const listLink = { href: '#/works/community', label: '작품 목록' }
+const listLink = { href: '#/works/community', label: '커뮤니티' }
 
 type Photo = { id: string; source: string; file?: File }
 
@@ -36,9 +36,9 @@ export function PostCompose({ work, state, update }: Pick<ScreenProps, 'state' |
   const saveInProgress = useRef(false)
   const active = useRef(false)
   const selected = photos.find((photo) => photo.id === selectedId) ?? photos[0]
-  const heading = work ? '작품 수정' : '작품 등록'
+  const heading = work ? '게시글 수정' : '게시글 작성'
   const userId = state.userId
-  const canSubmit = Boolean(title.trim()) && title.length <= maxTitleLength && description.length <= maxContentLength && photos.length > 0
+  const canSubmit = Boolean(title.trim()) && title.length <= maxTitleLength && description.length <= maxContentLength && (photos.length > 0 || Boolean(description.trim()))
 
   useEffect(() => {
     active.current = true
@@ -108,26 +108,26 @@ export function PostCompose({ work, state, update }: Pick<ScreenProps, 'state' |
     }
   }
 
-  if (!userId) return <DetailLayout title={heading} back={listLink} description="로그인한 회원만 작품을 등록할 수 있어요.">
+  if (!userId) return <DetailLayout title={heading} back={listLink} description="로그인한 회원만 게시글을 작성할 수 있어요.">
     <Button asChild size="lg"><a href={authHref('login')}>로그인</a></Button>
   </DetailLayout>
-  if (work && work.authorId !== userId) return <DetailLayout title={heading} back={listLink}><EmptyMessage>내 작품만 수정할 수 있어요.</EmptyMessage></DetailLayout>
+  if (work && work.authorId !== userId) return <DetailLayout title={heading} back={listLink}><EmptyMessage>내 게시글만 수정할 수 있어요.</EmptyMessage></DetailLayout>
 
   return (
-    <DetailLayout title={heading} back={listLink} description="작품 사진과 이야기를 커뮤니티에 공유해 보세요.">
+    <DetailLayout title={heading} back={listLink} description="작품 사진을 올리거나, 함께 나누고 싶은 이야기를 글로 적어 보세요.">
       <form className="post-compose" onSubmit={(event) => { void submit(event) }}>
         <fieldset disabled={saving} className="post-compose-grid">
           <section aria-labelledby="post-photo-heading">
             <div className="post-compose-section-heading">
-              <h2 id="post-photo-heading">작품 사진</h2><span>{photos.length} / {maxPhotos}</span>
+              <h2 id="post-photo-heading">사진 <span className="muted">(선택)</span></h2><span>{photos.length} / {maxPhotos}</span>
             </div>
-            <input type="file" ref={fileInput} hidden multiple accept={photoTypes.join(',')} onChange={addPhotos} aria-label="작품 사진 파일" />
+            <input type="file" ref={fileInput} hidden multiple accept={photoTypes.join(',')} onChange={addPhotos} aria-label="게시글 사진 파일" />
             {selected ? <div className="post-compose-preview">
-              <LoadingImage src={selected.source} alt="선택한 작품 사진 미리보기" />
+              <LoadingImage src={selected.source} alt="선택한 사진 미리보기" />
               {selected.id === photos[0].id && <span className="post-gallery-count">대표 사진</span>}
             </div> : <button type="button" className="post-compose-placeholder" onClick={() => fileInput.current?.click()}>
-              <ImagePlus size={32} aria-hidden="true" /><strong>작품 사진 선택</strong>
-              <span>JPG · PNG · GIF · WebP, 장당 10MB 이하</span>
+              <ImagePlus size={32} aria-hidden="true" /><strong>사진 추가하기</strong>
+              <span>사진 없이 글만 올려도 좋아요 · JPG, PNG, GIF, WebP · 장당 10MB 이하</span>
             </button>}
             {photos.length > 0 && <>
               <div className="post-compose-thumbnails">
@@ -144,15 +144,15 @@ export function PostCompose({ work, state, update }: Pick<ScreenProps, 'state' |
             </>}
           </section>
           <section className="post-compose-fields" aria-labelledby="post-info-heading">
-            <div className="post-compose-section-heading"><h2 id="post-info-heading">작품 정보</h2></div>
+            <div className="post-compose-section-heading"><h2 id="post-info-heading">게시글</h2></div>
             <div className="post-compose-field">
               <Label htmlFor="post-title">제목 <span className="muted">(필수)</span></Label>
-              <Input id="post-title" name="title" placeholder="작품 제목을 입력해 주세요" required maxLength={maxTitleLength} value={title} onChange={(event) => setTitle(event.target.value)} />
+              <Input id="post-title" name="title" placeholder="제목을 입력해 주세요" required maxLength={maxTitleLength} value={title} onChange={(event) => setTitle(event.target.value)} />
               <span className="post-field-count">{title.length} / {maxTitleLength}</span>
             </div>
             <div className="post-compose-field">
-              <Label htmlFor="post-description">내용 <span className="muted">(선택)</span></Label>
-              <Textarea id="post-description" name="description" placeholder="작품에 담긴 이야기를 적어 주세요" rows={8} maxLength={maxContentLength} value={description} onChange={(event) => setDescription(event.target.value)} />
+              <Label htmlFor="post-description">내용 <span className="muted">{photos.length ? '(선택)' : '(필수)'}</span></Label>
+              <Textarea id="post-description" name="description" placeholder="작품 이야기, 질문, 일상 등 함께 나누고 싶은 이야기를 적어 주세요" rows={8} maxLength={maxContentLength} required={!photos.length} value={description} onChange={(event) => setDescription(event.target.value)} />
               <span className="post-field-count">{description.length} / {maxContentLength.toLocaleString('ko-KR')}</span>
             </div>
           </section>

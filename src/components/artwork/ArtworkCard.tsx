@@ -47,7 +47,7 @@ export function ArtworkCard({ work, state, onLike, market = false }: { work: Art
   return (
     <Card className="art-card overflow-hidden rounded-md py-0 gap-0">
       <a className="art-image" href={`#/artwork/${work.id}`}>
-        <LoadingImage src={work.images[0]} alt={work.title} loading="lazy" />
+        {work.images.length ? <LoadingImage src={work.images[0]} alt={work.title} loading="lazy" /> : <span className="art-card-text-cover"><span>커뮤니티 이야기</span><strong>{work.description}</strong></span>}
         <Badge variant="secondary" className="work-type">{categories[work.type]}</Badge>
       </a>
       <CardContent className="art-copy">
