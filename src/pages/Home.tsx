@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button"
 import { Award, ChevronRight, MapPin, MessageCircle, MessagesSquare, Paintbrush, Users } from "lucide-react"
 import { PaintHeart } from '@/components/artwork/PaintHeart'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { mergePosts, type Post } from '@/services/community'
+import { usePagedList } from '@/services/usePagedList'
 import { art, backgrounds, categories } from '@/services/display'
 import { won } from '@/utils/format'
 import { ContestEntries } from '@/components/contest/ContestEntries'
@@ -167,35 +169,21 @@ function FeedPost({ work, state, onLike }: { work: Artwork; state: MockState; on
   )
 }
 
-function HomeFeed({ state, initialFilter, toggleLike }: {
+function HomeFeed({ state: base, initialFilter, toggleLike }: {
   state: MockState
   initialFilter: FeedFilter
   toggleLike: (work: Artwork) => void
 }) {
   const [filter, setFilter] = useState(initialFilter)
-  const [limit, setLimit] = useState(feedPageSize)
-  const [loading, setLoading] = useState(false)
   const more = useRef<HTMLDivElement>(null)
-  const pending = useRef<number | undefined>(undefined)
-  const posts = state.works.filter((work) => filter === 'all' || work.type === filter)
-  const hasMore = posts.length > limit
-
-  const loadMore = useCallback(() => {
-    if (pending.current !== undefined) return
-    setLoading(true)
-    // Give the local mock request a loading state without delaying the first page.
-    pending.current = window.setTimeout(() => {
-      pending.current = undefined
-      setLimit((current) => current + feedPageSize)
-      setLoading(false)
-    }, 550)
-  }, [])
-
-  useEffect(() => () => window.clearTimeout(pending.current), [])
+  const { rows, loading, error, hasMore, total, retry, loadMore } = usePagedList<Post>(
+    filter === 'sale' ? '' : '/home/feed?size=' + feedPageSize, feedPageSize)
+  const state = mergePosts(base, rows)
+  const posts = state.works
 
   useEffect(() => {
     const target = more.current
-    if (!target || !hasMore || loading || !('IntersectionObserver' in window)) return
+    if (!target || !hasMore || loading || error || !('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return
       observer.disconnect()
@@ -203,7 +191,7 @@ function HomeFeed({ state, initialFilter, toggleLike }: {
     })
     observer.observe(target)
     return () => observer.disconnect()
-  }, [filter, hasMore, loading, loadMore])
+  }, [filter, hasMore, loading, error, loadMore])
 
   return (
     <section id="feed" className="home-feed" aria-labelledby="feed-title">
@@ -216,27 +204,24 @@ function HomeFeed({ state, initialFilter, toggleLike }: {
           {feedFilters.map((type) => (
             <button key={type} type="button" aria-pressed={filter === type} onClick={() => {
               if (filter === type) return
-              window.clearTimeout(pending.current)
-              pending.current = undefined
-              setLoading(false)
               setFilter(type)
-              setLimit(feedPageSize)
             }}>{categories[type]}</button>
           ))}
         </div>
-        <p className="sr-only" role="status">{loading ? '게시물을 불러오는 중' : `${posts.length}개 중 ${Math.min(limit, posts.length)}개 표시`}</p>
-        {posts.length === 0 && <p className="feed-end">등록된 게시물이 없어요.</p>}
+        <p className="sr-only" role="status">{loading ? '게시물을 불러오는 중' : `${total}개 중 ${posts.length}개 표시`}</p>
+        {error && <p role="alert">{error} <Button onClick={retry}>다시 시도</Button></p>}
+        {!loading && !error && posts.length === 0 && <p className="feed-end">등록된 게시물이 없어요.</p>}
         <FeedMasonry busy={loading}>
-          {posts.slice(0, limit).map((work) => (
+          {posts.map((work) => (
             <FeedMasonryItem key={work.id}><FeedPost work={work} state={state} onLike={() => toggleLike(work)} /></FeedMasonryItem>
           ))}
-          {loading && posts.slice(limit, limit + feedPageSize).map((work) => (
-            <FeedMasonryItem key={work.id}>
-              <FeedPostSkeleton ratio={work.images[0] ? 4 / 3 : 0} />
+          {loading && Array.from({ length: feedPageSize }, (_, index) => (
+            <FeedMasonryItem key={'pending-' + index}>
+              <FeedPostSkeleton ratio={4 / 3} />
             </FeedMasonryItem>
           ))}
         </FeedMasonry>
-        {hasMore && (
+        {hasMore && !error && (
           <div className="feed-more" ref={more}>
             <Button variant="outline" disabled={loading} onClick={loadMore}>{loading ? '불러오는 중' : '더 보기'}</Button>
           </div>

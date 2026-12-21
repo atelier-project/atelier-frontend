@@ -7,7 +7,7 @@ export type Post = Artwork & { author: Member }
 export type PostPage = { content: Post[]; totalElements: number; hasNext: boolean }
 type Studio = NonNullable<MockState['studios']>[number] & { joined: boolean }
 type Message = Entry & { name: string }
-type Comment = Entry & { author: Member }
+export type PostComment = Entry & { author: Member }
 type Remote = Omit<Partial<MockState>, 'works'> & { works: Post[] }
 
 export function mergePosts(state: MockState, posts: Post[], authors: Member[] = []): MockState {
@@ -45,7 +45,7 @@ async function loadPage(page: string, id: string, user: string | null, signal: A
     remote.studios = studios.map(s => ({ ...s, works: [] }))
     remote.joined = Object.fromEntries(studios.map(s => [s.id, s.joined && user ? [user] : []]))
   }
-  if (home || page === 'profile' || page === 'me' || (page === 'works' && !id)) {
+  if (page === 'profile' || page === 'me' || (page === 'works' && !id)) {
     for (let index = 0; ; index++) {
       const result = await get<PostPage>('/home/feed?size=100&page=' + index)
       add(result.content)
@@ -58,6 +58,7 @@ async function loadPage(page: string, id: string, user: string | null, signal: A
     ])
     remote.artists = featured
     remote.highlights = highlights
+    authors.push(...highlights.map(post => post.author))
   }
   if (home || page === 'prompt' || page === 'prompts') {
     const contest = page === 'prompt' ? id : 'contest'
@@ -67,20 +68,14 @@ async function loadPage(page: string, id: string, user: string | null, signal: A
     if (prompts.some(p => p.id === contest)) {
       const entries = home ? await get<Post[]>(base + '/entries?size=4') : await all<Post>(base + '/entries')
       remote.submissions = { [contest]: entries.map(w => ({ workId: w.id, authorId: w.authorId })) }
-      if (!home) {
-        add(entries)
-        if (user) add(await all<Post>(base + '/candidates'))
-      }
+      add(entries)
+      if (!home && user) add(await all<Post>(base + '/candidates'))
     }
   }
   if ((page === 'artwork' || page === 'compose') && /^-?\d+$/.test(id)) {
     const post = await get<Post>('/posts/' + key + '?format=screen')
     add([post])
-    if (page === 'artwork') {
-      const comments = await all<Comment>('/posts/' + key + '/comments?format=screen', 20)
-      remote.comments = { [id]: comments }
-      authors.push(...comments.map(c => c.author))
-    }
+
   }
   if (page === 'studio') {
     const studio = remote.studios?.find(s => s.id === id)

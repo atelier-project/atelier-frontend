@@ -13,6 +13,8 @@ import { categories } from '@/services/display'
 import { koreanTime, won } from '@/utils/format'
 import type { Artwork } from '@/types/artwork'
 import { mutate } from '@/services/api'
+import type { PostComment } from '@/services/community'
+import { usePagedList } from '@/services/usePagedList'
 // import { mockApi } from '@/services/mock-api'
 import type { ScreenProps } from '@/types/screen'
 import { DetailLayout } from '@/components/shared/DetailLayout'
@@ -26,13 +28,14 @@ export function ArtworkDetail({ work, state, toggleLike }: ScreenProps & { work:
   const [slide, setSlide] = useState(0)
   const [note, setNote] = useState('')
   const [recommended, setRecommended] = useState(false)
-  const [commentLimit, setCommentLimit] = useState(20)
   const [commentText, setCommentText] = useState('')
   // const counted = useRef(false)
   const community = work.type === 'community'
   const userId = state.userId
   const author = state.members.find((member) => member.id === work.authorId)
-  const comments = state.comments[work.id] ?? []
+  const replies = usePagedList<PostComment>(community
+    ? `/posts/${work.id}/comments?format=screen&sort=${recommended ? 'likes' : 'latest'}` : '', 20, work.comments)
+  const comments = community ? replies.rows : state.comments[work.id] ?? []
   const liked = userId !== null && (state.likes[work.id] ?? []).includes(userId)
   const request = state.transactions.some((item) => item.workId === work.id && item.authorId === userId && item.type === '구매 요청')
   const ended = work.endsAt !== undefined && Date.parse(work.endsAt) <= Date.now()
@@ -93,22 +96,20 @@ export function ArtworkDetail({ work, state, toggleLike }: ScreenProps & { work:
         </div>
         <div className="community-detail-engagement" aria-label="게시글 반응">
           <Button variant="ghost" size="sm" className="community-detail-like" aria-pressed={liked} onClick={() => toggleLike(work)}><PaintHeart key={work.id} liked={liked} /> 좋아요 {work.likes + (state.likes[work.id]?.length ?? 0)}</Button>
-          <button type="button" onClick={() => document.getElementById('post-comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><MessageCircle size={18} aria-hidden="true" /> 댓글 {comments.length}</button>
+          <button type="button" onClick={() => document.getElementById('post-comments')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><MessageCircle size={18} aria-hidden="true" /> 댓글 {replies.total}</button>
           <span><Eye size={18} aria-hidden="true" /> 조회 {work.views}</span>
         </div>
         <section id="post-comments" className="community-detail-comments" aria-labelledby="post-comments-title">
           <div className="flex items-center justify-between">
-            <h2 id="post-comments-title">댓글 <span>{comments.length}</span></h2>
+            <h2 id="post-comments-title">댓글 <span>{replies.total}</span></h2>
             <select aria-label="댓글 정렬" value={recommended ? 'likes' : 'latest'} onChange={event => {
               setRecommended(event.target.value === 'likes')
-              setCommentLimit(20)
             }}>
               <option value="latest">최신순</option><option value="likes">추천순</option>
             </select>
           </div>
-          {comments.length ? <ul className="community-detail-comment-list">{(recommended
-            ? [...comments].sort((a, b) => (b.likes ?? 0) - (a.likes ?? 0)) : comments).slice(0, commentLimit).map((comment) => {
-            const member = state.members.find((item) => item.id === comment.authorId)
+          {replies.rows.length ? <ul className="community-detail-comment-list">{replies.rows.map((comment) => {
+            const member = comment.author
             return <li key={comment.id}>
               <a className="community-detail-avatar community-detail-comment-avatar" href={`#/profile/${comment.authorId}`} aria-label={`${member?.name ?? '작성자'} 프로필`}>
                 {member?.avatarUrl ? <img src={member.avatarUrl} alt="" /> : member?.name.slice(0, 1) ?? '?'}
@@ -130,8 +131,10 @@ export function ArtworkDetail({ work, state, toggleLike }: ScreenProps & { work:
                 </>}
               </div>
             </li>
-          })}</ul> : <p className="community-detail-empty">첫 댓글로 이야기를 시작해 보세요.</p>}
-          {commentLimit < comments.length && <Button variant="outline" onClick={() => setCommentLimit(commentLimit + 20)}>댓글 더 보기</Button>}
+          })}</ul> : !replies.loading && !replies.error && <p className="community-detail-empty">첫 댓글로 이야기를 시작해 보세요.</p>}
+          {replies.loading && <p role="status">댓글을 불러오는 중…</p>}
+          {replies.error && <p role="alert">{replies.error} <Button onClick={replies.retry}>다시 시도</Button></p>}
+          {replies.hasMore && !replies.error && <Button variant="outline" disabled={replies.loading} onClick={replies.loadMore}>댓글 더 보기</Button>}
           {userId ? <form className="community-detail-comment-form" onSubmit={async (event) => {
             event.preventDefault()
             const text = commentText.trim()
