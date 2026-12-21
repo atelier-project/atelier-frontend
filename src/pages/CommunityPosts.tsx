@@ -24,6 +24,8 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
   const more = useRef<HTMLDivElement>(null)
   const likeCount = (work: Artwork) => work.likes + (state.likes[work.id]?.length ?? 0)
   const members = new Map(state.members.map((member) => [member.id, member]))
+  const userId = state.userId
+  const joinedStudios = userId ? studios.filter((studio) => (state.joined[studio.id] ?? []).includes(userId)) : []
   const searchTerms = query.normalize('NFC').trim().toLowerCase().split(/\s+/).filter(Boolean)
   const works = state.works.filter((work) => {
     if (work.type !== 'community' || (multiplePhotos && work.images.length < 2) || (popularOnly && !likeCount(work))) return false
@@ -69,7 +71,7 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
         </nav>
         <nav aria-label="작업실">
           <h2>작업실</h2>
-          {studios.map((studio) => <a key={studio.id} href={`#/studio/${studio.id}`}>{studio.name}</a>)}
+          {joinedStudios.length ? joinedStudios.map((studio) => <a key={studio.id} href={`#/studio/${studio.id}`}>{studio.name}</a>) : <p className="community-posts-studio-empty">가입한 작업실이 없습니다.</p>}
         </nav>
       </aside>
       <div className="community-posts-content">
