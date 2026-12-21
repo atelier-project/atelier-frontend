@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-43 102 94 202">
+  <g transform="rotate(23 43 108)">
+    <path d="M43 108L37 132H49Z" fill="#e5bc8d"/>
+    <path d="M43 108L41 116H45Z" fill="#262624"/>
+    <path d="M37 132Q39 126 41 132Q43 125 46 132Q48 127 49 132V308H37Z" fill="#212622"/>
+    <path d="M40 132H45V308H40Z" fill="#47514a"/>
+    <path d="M40 132V308" stroke="#899084" stroke-width=".8"/>
+    <path d="M37 305H49" stroke="#c09c62" stroke-width="2"/>
+  </g>
+</svg>
