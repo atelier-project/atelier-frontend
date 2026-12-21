@@ -5,15 +5,15 @@ import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Eye, MessageCircle } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { TextForm } from '@/components/shared/TextForm'
+import { useState } from 'react'
+// import { TextForm } from '@/components/shared/TextForm'
 import { LoadingImage } from '@/components/shared/LoadingImage'
 import type { FormEvent } from 'react'
-import { categories } from '@/services/catalog'
+import { categories } from '@/services/display'
 import { koreanTime, won } from '@/utils/format'
 import type { Artwork } from '@/types/artwork'
 import { mutate } from '@/services/api'
-import { mockApi } from '@/services/mock-api'
+// import { mockApi } from '@/services/mock-api'
 import type { ScreenProps } from '@/types/screen'
 import { DetailLayout } from '@/components/shared/DetailLayout'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
@@ -22,13 +22,13 @@ import { PaintHeart } from '@/components/artwork/PaintHeart'
 import { PostGallery } from '@/components/artwork/PostGallery'
 import { authHref } from '@/utils/auth-navigation'
 
-export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps & { work: Artwork }) {
+export function ArtworkDetail({ work, state, toggleLike }: ScreenProps & { work: Artwork }) {
   const [slide, setSlide] = useState(0)
   const [note, setNote] = useState('')
   const [recommended, setRecommended] = useState(false)
   const [commentLimit, setCommentLimit] = useState(20)
   const [commentText, setCommentText] = useState('')
-  const counted = useRef(false)
+  // const counted = useRef(false)
   const community = work.type === 'community'
   const userId = state.userId
   const author = state.members.find((member) => member.id === work.authorId)
@@ -37,11 +37,13 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
   const request = state.transactions.some((item) => item.workId === work.id && item.authorId === userId && item.type === '구매 요청')
   const ended = work.endsAt !== undefined && Date.parse(work.endsAt) <= Date.now()
 
+  /* 아트마켓 목업 조회수 비활성화
   useEffect(() => {
     if (counted.current) return
     counted.current = true
     if (!community) update(mockApi.viewWork(work.id))
   }, [community, update, work.id])
+  */
 
   function trade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -56,9 +58,10 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
       setNote('현재 입찰가보다 1,000원 이상 높은 금액을 입력하세요.')
       return
     }
-    update(mockApi.recordTrade(work, userId, price))
+    setNote('거래 API가 연결되지 않았습니다.')
+    /* update(mockApi.recordTrade(work, userId, price))
     event.currentTarget.reset()
-    setNote(isAuction ? '입찰을 기록했습니다.' : '구매 요청을 기록했습니다.')
+    setNote(isAuction ? '입찰을 기록했습니다.' : '구매 요청을 기록했습니다.') */
   }
 
   if (community) return <main id="main" className="wrap community-detail">
@@ -188,14 +191,14 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
       <ul className="entry-list">{comments.map((comment) => <li key={comment.id}>
         <a className="text-link" href={`#/profile/${comment.authorId}`}>{state.members.find((member) => member.id === comment.authorId)?.name}</a>
         <p>{comment.text}</p>
-        {comment.authorId === userId && <Button variant="link" className="h-auto p-0" onClick={() => update(mockApi.deleteComment(work.id, comment.id, userId))}>댓글 삭제</Button>}
+        {/* {comment.authorId === userId && <Button variant="link" className="h-auto p-0" onClick={() => update(mockApi.deleteComment(work.id, comment.id, userId))}>댓글 삭제</Button>} */}
       </li>)}</ul>
-      {userId ? <TextForm label="작품에 대한 감상을 남겨주세요" submit="댓글 등록" onSubmit={(text) => update(mockApi.addEntry('comments', work.id, userId, text))} /> : <a className="text-link" href={authHref('login')}>로그인하고 댓글 남기기 →</a>}
+      {/* {userId ? <TextForm label="작품에 대한 감상을 남겨주세요" submit="댓글 등록" onSubmit={(text) => update(mockApi.addEntry('comments', work.id, userId, text))} /> : <a className="text-link" href={authHref('login')}>로그인하고 댓글 남기기 →</a>} */}
     </section>
   </DetailLayout>
 }
 
-export function TradeCompose({ work, state, update }: ScreenProps & { work: Artwork }) {
+export function TradeCompose({ work, state }: ScreenProps & { work: Artwork }) {
   const type = work.type
   const [error, setError] = useState('')
   const userId = state.userId
@@ -203,7 +206,8 @@ export function TradeCompose({ work, state, update }: ScreenProps & { work: Artw
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!userId || work.authorId !== userId) return
-    const data = new FormData(event.currentTarget)
+    setError('거래 API가 연결되지 않았습니다.')
+    /* const data = new FormData(event.currentTarget)
     const title = String(data.get('title')).trim()
     const description = String(data.get('description')).trim()
     if (!title || !description) {
@@ -239,7 +243,7 @@ export function TradeCompose({ work, state, update }: ScreenProps & { work: Artw
     }
     const entry: Artwork = { ...work, title, description, images, price, endsAt: end?.toISOString() }
     update(mockApi.saveWork(entry, true))
-    location.hash = `/artwork/${id}`
+    location.hash = `/artwork/${id}` */
   }
 
   if (!userId) return <DetailLayout title="작품 수정"><Button asChild size="lg"><a href={authHref('login')}>로그인</a></Button></DetailLayout>

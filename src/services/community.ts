@@ -131,6 +131,6 @@ export function useCommunity(local: MockState, page = '', id: string, checking: 
   const state = mergePosts({ ...local, ...data, members: local.members, likes: local.likes,
     comments: { ...local.comments, ...data?.comments } },
     data?.works ?? [], data?.members)
-  state.works.push(...local.works.filter(w => w.type !== 'community'))
+  // state.works.push(...local.works.filter(w => w.type !== 'community'))
   return { state, loading: !current, error: current?.error, revision }
 }

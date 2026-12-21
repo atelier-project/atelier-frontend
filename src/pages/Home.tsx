@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Award, ChevronRight, MapPin, MessageCircle, MessagesSquare, Paintbrush, Users } from "lucide-react"
 import { PaintHeart } from '@/components/artwork/PaintHeart'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { art, artworkPhotoRatio, backgrounds, categories, studios } from '@/services/catalog'
+import { art, backgrounds, categories } from '@/services/display'
 import { won } from '@/utils/format'
 import { ContestEntries } from '@/components/contest/ContestEntries'
 import { FeedMasonry, FeedMasonryItem } from '@/components/feed/FeedMasonry'
@@ -63,7 +63,7 @@ function StudioHighlights({ state }: { state: MockState }) {
     <>
       <p className="studio-intro">함께 그림을 그리고 서로의 작업을 나누는 모임이에요.</p>
       <div className="studio-strip">
-        {(state.studios ?? studios).map((studio) => (
+        {(state.studios ?? []).map((studio) => (
           <a key={studio.id} className="studio-preview" href={'#/studio/' + studio.id}>
             <div className="studio-preview-image"><LoadingImage src={studio.image} alt="" loading="lazy" /></div>
             <div className="studio-preview-copy">
@@ -99,11 +99,7 @@ function HomeHighlights({ state, section }: { state: MockState; section: HomeSec
 }
 
 function FeaturedArtists({ state }: { state: MockState }) {
-  const artists = state.artists?.map(a => ({ member: a, workCount: a.workCount, previewWorks: a.previewWorks.map(w => ({ id: w.id, images: [w.image] })) })) ?? state.members.flatMap((member) => {
-    const works = state.works.filter((work) => work.authorId === member.id && work.images.length > 0)
-    return works.length ? [{ member, previewWorks: works.slice(0, 3), workCount: works.length }] : []
-  }).slice(0, 5)
-
+  const artists = state.artists ?? []
   if (!artists.length) return null
 
   return (
@@ -112,15 +108,15 @@ function FeaturedArtists({ state }: { state: MockState }) {
         <h2 id="featured-artists-title">주목할 아티스트</h2>
       </div>
       <div className="artist-strip">
-        {artists.map(({ member, previewWorks, workCount }) => (
-          <a key={member.id} className="artist-preview" href={'#/profile/' + member.id}>
+        {artists.map(({ id, name, previewWorks, workCount }) => (
+          <a key={id} className="artist-preview" href={'#/profile/' + id}>
             <div className="artist-collage" data-count={previewWorks.length}>
-              {previewWorks.map((work) => <LoadingImage key={work.id} src={work.images[0]} alt="" loading="lazy" />)}
+              {previewWorks.map((work) => <LoadingImage key={work.id} src={work.image} alt="" loading="lazy" />)}
             </div>
             <div className="artist-preview-info">
-              <span className="artist-avatar" aria-hidden="true">{member.name.slice(0, 1)}</span>
+              <span className="artist-avatar" aria-hidden="true">{name.slice(0, 1)}</span>
               <div>
-                <h3>{member.name}</h3>
+                <h3>{name}</h3>
                 <span>등록 작품 {workCount}점</span>
               </div>
             </div>
@@ -144,7 +140,7 @@ function FeedPost({ work, state, onLike }: { work: Artwork; state: MockState; on
     <article className="feed-post" data-has-cover={Boolean(cover)}>
       {cover && (
         <a href={href} className="feed-cover" aria-label={work.title + ' 사진 ' + work.images.length + '장 보기'}>
-          <LoadingImage src={cover} alt="" loading="lazy" style={{ aspectRatio: `auto ${artworkPhotoRatio(cover)}` }} />
+          <LoadingImage src={cover} alt="" loading="lazy" style={{ aspectRatio: 'auto 4 / 3' }} />
           {remaining > 0 && <span className="feed-photo-count" aria-hidden="true">+{remaining}</span>}
         </a>
       )}
@@ -236,7 +232,7 @@ function HomeFeed({ state, initialFilter, toggleLike }: {
           ))}
           {loading && posts.slice(limit, limit + feedPageSize).map((work) => (
             <FeedMasonryItem key={work.id}>
-              <FeedPostSkeleton ratio={work.images[0] ? artworkPhotoRatio(work.images[0]) : 0} />
+              <FeedPostSkeleton ratio={work.images[0] ? 4 / 3 : 0} />
             </FeedMasonryItem>
           ))}
         </FeedMasonry>

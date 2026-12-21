@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { ComponentPropsWithoutRef } from 'react'
-import { isStoredArtworkImage, readArtworkImage } from '@/services/artwork-images'
+// import { isStoredArtworkImage, readArtworkImage } from '@/services/artwork-images'
 
 export function LoadingImage({ src, ...props }: ComponentPropsWithoutRef<'img'>) {
-  if (src && isStoredArtworkImage(src)) return <StoredImage key={src} source={src} {...props} />
+  // if (src && isStoredArtworkImage(src)) return <StoredImage key={src} source={src} {...props} />
   return <ImageWithLoadingState src={src} {...props} />
 }
 
+/* 기존 IndexedDB 이미지 읽기 비활성화
 function StoredImage({ source, ...props }: ComponentPropsWithoutRef<'img'> & { source: string }) {
   const [url, setUrl] = useState<string | null>()
 
@@ -27,6 +28,8 @@ function StoredImage({ source, ...props }: ComponentPropsWithoutRef<'img'> & { s
   if (url === undefined) return <span className="loading-image" data-image-state="loading" />
   return <ImageWithLoadingState src={url ?? undefined} {...props} />
 }
+
+*/
 
 function ImageWithLoadingState({ src, ...props }: ComponentPropsWithoutRef<'img'>) {
   const [result, setResult] = useState<{ src: string | undefined; status: 'loaded' | 'failed' }>()

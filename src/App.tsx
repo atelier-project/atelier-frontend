@@ -9,9 +9,9 @@ import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuL
 import type { Artwork } from '@/types/artwork'
 import { mutate, refresh } from '@/services/api'
 import { useCommunity } from '@/services/community'
-import { mockApi } from '@/services/mock-api'
+// import { mockApi } from '@/services/mock-api'
 import { authApi } from '@/services/auth'
-import type { MockChange } from '@/types/mock-state'
+import type { MockChange, MockState } from '@/types/mock-state'
 import type { Member } from '@/types/artwork'
 import { DetailLayout } from '@/components/shared/DetailLayout'
 import { ScreenSkeleton } from '@/pages/ScreenSkeleton'
@@ -56,9 +56,14 @@ function PaintedNavItem({ href, label, active }: { href: string; label: string; 
 }
 
 export function App() {
-  const [local, setState] = useState(mockApi.load)
+  // API 확인 중에는 기존 브라우저 목업을 읽거나 덮어쓰지 않는다.
+  // const [local, setState] = useState(mockApi.load)
+  const [local, setState] = useState<MockState>({
+    authVersion: 2, userId: null, members: [], works: [], likes: {}, comments: {},
+    messages: {}, joined: {}, submissions: {}, journal: {}, transactions: [],
+  })
   const [route, setRoute] = useState(() => location.hash.slice(1))
-  const [saved, setSaved] = useState(true)
+  // const [saved, setSaved] = useState(true)
   const [authError, setAuthError] = useState('')
   const [logoutPending, setLogoutPending] = useState(false)
   const [sessionChecking, setSessionChecking] = useState(authApi.configured)
@@ -79,10 +84,10 @@ export function App() {
     if (!route || route.startsWith('/')) window.scrollTo(0, 0)
   }, [route])
 
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setSaved(mockApi.save(local)))
-    return () => cancelAnimationFrame(frame)
-  }, [local])
+  // useEffect(() => {
+  //   const frame = requestAnimationFrame(() => setSaved(mockApi.save(local)))
+  //   return () => cancelAnimationFrame(frame)
+  // }, [local])
 
   useEffect(() => {
     if (!authApi.configured) return
@@ -124,7 +129,7 @@ export function App() {
       catch { setAuthError('로그아웃을 완료하지 못했습니다. 다시 시도해 주세요.'); return }
     }
     setAuthError('')
-    setState(mockApi.changeSession(null))
+    setState(current => ({ ...current, userId: null, members: [] }))
     setLogoutPending(true)
   }, [])
 
@@ -138,7 +143,7 @@ export function App() {
       void mutate('/posts/' + work.id + '/like', work.liked ? 'DELETE' : 'PUT')
       return
     }
-    update(mockApi.toggleLike(work.id, userId))
+    // update(mockApi.toggleLike(work.id, userId))
   }
 
   const props = { state, update, toggleLike }
@@ -214,7 +219,6 @@ export function App() {
         </div>
       </header>}
       {authError && <Alert variant="destructive" role="alert"><AlertDescription>{authError}</AlertDescription></Alert>}
-      {!saved && <Alert role="status"><AlertDescription>브라우저 저장 공간을 사용할 수 없어 새로고침하면 변경사항이 사라질 수 있습니다.</AlertDescription></Alert>}
       <Suspense fallback={<ScreenSkeleton page={page} />}>
         {loading ? <ScreenSkeleton page={page} /> : error ? <Alert role="alert"><AlertDescription>{error}
           <Button variant="outline" onClick={refresh}>다시 시도</Button></AlertDescription></Alert> : screen}

@@ -6,19 +6,19 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { useEffect, useState } from 'react'
 import { LoadingImage } from '@/components/shared/LoadingImage'
 import { ContestEntries } from '@/components/contest/ContestEntries'
-import { exhibitions, prompts, studios } from '@/services/catalog'
+// import { exhibitions, prompts, studios } from '@/services/catalog'
 import { koreanTime, won } from '@/utils/format'
 import { TextForm } from '@/components/shared/TextForm'
 import { WorkGrid } from '@/components/artwork/WorkGrid'
 import type { ScreenProps } from '@/types/screen'
 import { api, mutate, refresh } from '@/services/api'
-import { mockApi } from '@/services/mock-api'
+// import { mockApi } from '@/services/mock-api'
 import { DetailLayout } from '@/components/shared/DetailLayout'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { authHref } from '@/utils/auth-navigation'
 
 export function Exhibition({ id, ...props }: ScreenProps & { id: string }) {
-  const item = (props.state.exhibitions ?? exhibitions).find((exhibition) => exhibition.id === id)
+  const item = (props.state.exhibitions ?? []).find((exhibition) => exhibition.id === id)
   if (!item) return <DetailLayout title="전시를 찾을 수 없습니다" />
   return <DetailLayout title={item.title} description={item.description} titleClassName="type-exhibition">
     <div className="detail-banner"><LoadingImage src={item.cover} alt="" /></div>
@@ -34,7 +34,7 @@ const studioTabs = ['소개', '모임', '공동 갤러리', '채팅'] as const
 
 export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
   const [tab, setTab] = useState<(typeof studioTabs)[number]>('소개')
-  const studio = (state.studios ?? studios).find((item) => item.id === id)
+  const studio = (state.studios ?? []).find((item) => item.id === id)
   const userId = state.userId
   const joinedMembers = state.joined[id] ?? []
   const joined = userId !== null && joinedMembers.includes(userId)
@@ -83,7 +83,7 @@ export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: st
 
 export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
   const [note, setNote] = useState('')
-  const prompt = (state.prompts ?? prompts).find((item) => item.id === id)
+  const prompt = (state.prompts ?? []).find((item) => item.id === id)
   if (!prompt) return <DetailLayout title="그림 주제를 찾을 수 없습니다" />
   const userId = state.userId
   const submissions = state.submissions[id] ?? []
@@ -151,7 +151,7 @@ export function Profile({ id, tab, state, update, toggleLike, onLogout }: Screen
       </> : own && tab === 'journal' ? <>
         <h2>그림 성장 기록</h2>
         {journal.length ? <ul className="entry-list">{journal.map((entry) => <li key={entry.id}>{entry.text}</li>)}</ul> : <EmptyMessage>첫 작업 기록을 남겨보세요.</EmptyMessage>}
-        <TextForm label="오늘의 연습과 발견을 기록해 보세요" submit="기록 추가" onSubmit={(text) => update(mockApi.addEntry('journal', id, id, text))} />
+        {/* <TextForm label="오늘의 연습과 발견을 기록해 보세요" submit="기록 추가" onSubmit={(text) => update(mockApi.addEntry('journal', id, id, text))} /> */}
       </> : own && tab === 'trades' ? <>
         <h2>거래 내역</h2>
         {history.length ? <ul className="entry-list">{history.map((item) => <li key={item.id}>

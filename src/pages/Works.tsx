@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { ArtworkCard } from '@/components/artwork/ArtworkCard'
 import { BrowseHeader } from '@/components/shared/BrowseHeader'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
-import { categories } from '@/services/catalog'
+import { categories } from '@/services/display'
 import type { Artwork } from '@/types/artwork'
 import type { MockState } from '@/types/mock-state'
 

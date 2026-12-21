@@ -4,14 +4,14 @@ import { BrowseHeader } from '@/components/shared/BrowseHeader'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { LoadingImage } from '@/components/shared/LoadingImage'
 import { Button } from '@/components/ui/button'
-import { studios } from '@/services/catalog'
+// import { studios } from '@/services/catalog'
 import type { MockState } from '@/types/mock-state'
 
 export function Studios({ state }: { state: MockState }) {
   const [query, setQuery] = useState('')
   const [region, setRegion] = useState('')
   const search = query.trim().normalize().toLowerCase()
-  const catalog = state.studios ?? studios
+  const catalog = state.studios ?? []
   const regions = [...new Set(catalog.map(studio => studio.region))]
   const results = catalog.filter((studio) => (!region || region === studio.region)
     && studio.name.normalize().toLowerCase().includes(search))

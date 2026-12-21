@@ -9,7 +9,7 @@ import { PostGallery } from '@/components/artwork/PostGallery'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { Button } from '@/components/ui/button'
 import { BrowseHeader } from '@/components/shared/BrowseHeader'
-import { members as sampleMembers } from '@/services/catalog'
+// import { members as sampleMembers } from '@/services/catalog'
 import type { Artwork } from '@/types/artwork'
 import type { MockState } from '@/types/mock-state'
 
@@ -17,7 +17,7 @@ const pageSize = 24
 type PostSort = 'latest' | 'likes' | 'views'
 
 const sortLabels: Record<PostSort, string> = { latest: '최신순', likes: '좋아요순', views: '조회수순' }
-const sampleAvatars = new Map(sampleMembers.map((member) => [member.id, member.avatarUrl]))
+// const sampleAvatars = new Map(sampleMembers.map((member) => [member.id, member.avatarUrl]))
 export function CommunityPosts({ state: base, toggleLike, popularOnly, revision }: { revision: number; popularOnly: boolean; state: MockState; toggleLike: (work: Artwork) => void }) {
   const [sort, setSort] = useState<PostSort>(popularOnly ? 'likes' : 'latest')
   const [query, setQuery] = useState('')
@@ -124,7 +124,7 @@ export function CommunityPosts({ state: base, toggleLike, popularOnly, revision 
         <div className="browse-grid">
           {works.slice(0, limit).map((work) => {
             const author = members.get(work.authorId)
-            const avatarUrl = author?.avatarUrl ?? sampleAvatars.get(work.authorId)
+            const avatarUrl = author?.avatarUrl
             const liked = state.userId !== null && (state.likes[work.id] ?? []).includes(state.userId)
             const href = `#/artwork/${work.id}`
             return (
