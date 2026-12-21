@@ -20,9 +20,10 @@ const sampleContestEntries = [
 ]
 
 const initialState: MockState = {
+  authVersion: 2,
   works: initialWorks,
   members,
-  userId: 'guest',
+  userId: null,
   likes: {},
   comments: { morning: [{ id: 'first-comment', authorId: 'jiwoo', text: '부드러운 색이 새벽 공기를 떠올리게 해요.' }] },
   messages: { saturday: [{ id: 'first-message', authorId: 'minji', text: '이번 토요일엔 겨울 풍경 작업을 함께 보고 싶어요!' }] },
@@ -54,6 +55,8 @@ export const mockApi = {
         const submitted = new Set(contest.map((entry) => entry.workId))
         return {
           ...state,
+          authVersion: 2,
+          userId: null,
           works: [...works, ...initialWorks.filter((work) => !knownWorks.has(work.id))],
           submissions: { ...state.submissions, contest: [...contest, ...sampleContestEntries.filter((entry) => !submitted.has(entry.workId))] },
         }
@@ -65,7 +68,7 @@ export const mockApi = {
   },
   save(state: MockState) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(state))
+      localStorage.setItem(storageKey, JSON.stringify({ ...state, userId: null }))
       return true
     } catch {
       return false
@@ -136,14 +139,6 @@ export const mockApi = {
       if (entries.some((entry) => entry.workId === workId && entry.authorId === authorId)) return state
       return { ...state, submissions: { ...state.submissions, [promptId]: [...entries, { authorId, workId }] } }
     }
-  },
-  signUp(name: string, email: string): MockChange {
-    const id = crypto.randomUUID()
-    return (state) => ({
-      ...state,
-      userId: id,
-      members: [...state.members, { id, name, email, bio: 'Atelier에서 작품을 기록합니다.' }],
-    })
   },
   changeSession(userId: string | null): MockChange {
     return (state) => ({ ...state, userId })

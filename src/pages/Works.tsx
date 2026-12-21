@@ -41,7 +41,7 @@ export function Works({ state, filter, toggleLike }: {
           placeholder="작품 제목 또는 작가 이름"
           query={query}
           onQueryChange={setQuery}
-          action={<Button asChild><a href="#/compose"><Plus /> 작품 등록</a></Button>}
+          action={state.userId ? <Button asChild><a href="#/compose"><Plus /> 작품 등록</a></Button> : undefined}
         >
           <div className="browse-toolbar-start">
             {!market && <nav className="browse-filters" aria-label="작품 유형">

@@ -18,6 +18,7 @@ import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { PhotoViewer } from '@/components/artwork/PhotoViewer'
 import { PaintHeart } from '@/components/artwork/PaintHeart'
 import { PostGallery } from '@/components/artwork/PostGallery'
+import { authHref } from '@/utils/auth-navigation'
 
 export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps & { work: Artwork }) {
   const [slide, setSlide] = useState(0)
@@ -40,7 +41,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
   function trade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!userId) {
-      location.hash = '/login'
+      location.hash = authHref('login')
       return
     }
     if (work.authorId === userId || ended || request || work.type === 'community') return
@@ -100,7 +101,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
         <p>{comment.text}</p>
         {comment.authorId === userId && <Button variant="link" className="h-auto p-0" onClick={() => update(mockApi.deleteComment(work.id, comment.id, userId))}>댓글 삭제</Button>}
       </li>)}</ul>
-      {userId ? <TextForm label="작품에 대한 감상을 남겨주세요" submit="댓글 등록" onSubmit={(text) => update(mockApi.addEntry('comments', work.id, userId, text))} /> : <a className="text-link" href="#/login">로그인하고 댓글 남기기 →</a>}
+      {userId ? <TextForm label="작품에 대한 감상을 남겨주세요" submit="댓글 등록" onSubmit={(text) => update(mockApi.addEntry('comments', work.id, userId, text))} /> : <a className="text-link" href={authHref('login')}>로그인하고 댓글 남기기 →</a>}
     </section>
   </DetailLayout>
 }
@@ -152,7 +153,7 @@ export function TradeCompose({ work, state, update }: ScreenProps & { work: Artw
     location.hash = `/artwork/${id}`
   }
 
-  if (!userId) return <DetailLayout title="작품 수정"><Button asChild size="lg"><a href="#/login">로그인</a></Button></DetailLayout>
+  if (!userId) return <DetailLayout title="작품 수정"><Button asChild size="lg"><a href={authHref('login')}>로그인</a></Button></DetailLayout>
   if (work.authorId !== userId) return <DetailLayout title="작품 수정"><EmptyMessage>내 작품만 수정할 수 있습니다.</EmptyMessage></DetailLayout>
   return <DetailLayout title="작품 수정">
     <form className="field-form" onSubmit={(event) => { void submit(event) }}>

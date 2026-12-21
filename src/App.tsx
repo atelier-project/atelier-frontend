@@ -5,10 +5,13 @@ import { Button } from '@/components/ui/button'
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@/components/ui/navigation-menu'
 import type { Artwork } from '@/types/artwork'
 import { mockApi } from '@/services/mock-api'
+import { authApi } from '@/services/auth'
 import type { MockChange } from '@/types/mock-state'
+import type { Member } from '@/types/artwork'
 import { DetailLayout } from '@/components/shared/DetailLayout'
 import { ScreenSkeleton } from '@/pages/ScreenSkeleton'
 import { FaqScreen, NoticeDetail, NoticeList } from '@/pages/SupportScreens'
+import { authHref } from '@/utils/auth-navigation'
 
 const Home = lazy(() => import('@/pages/Home').then((module) => ({ default: module.Home })))
 const Works = lazy(() => import('@/pages/Works').then((module) => ({ default: module.Works })))
@@ -16,7 +19,9 @@ const CommunityPosts = lazy(() => import('@/pages/CommunityPosts').then((module)
 const PostCompose = lazy(() => import('@/pages/PostCompose').then((module) => ({ default: module.PostCompose })))
 const ArtworkDetail = lazy(() => import('@/pages/ArtworkScreens').then((module) => ({ default: module.ArtworkDetail })))
 const TradeCompose = lazy(() => import('@/pages/ArtworkScreens').then((module) => ({ default: module.TradeCompose })))
-const Auth = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Auth })))
+const LoginScreen = lazy(() => import('@/pages/AuthScreens').then((module) => ({ default: module.LoginScreen })))
+const SignupScreen = lazy(() => import('@/pages/AuthScreens').then((module) => ({ default: module.SignupScreen })))
+const ResetPasswordScreen = lazy(() => import('@/pages/AuthScreens').then((module) => ({ default: module.ResetPasswordScreen })))
 const Exhibition = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Exhibition })))
 const Profile = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Profile })))
 const Prompt = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Prompt })))
@@ -30,7 +35,6 @@ const info = {
     title: '이용약관',
     items: [
       ['작품 등록', '본인이 제작했거나 게시 권한이 있는 작품을 등록하고, 다른 창작자의 권리를 존중해주세요.'],
-      ['프로토타입 이용', '작품 등록과 거래 활동은 이 브라우저에서 체험할 수 있으며 결제나 실제 입찰은 발생하지 않습니다.'],
     ],
   },
 }
@@ -39,9 +43,14 @@ export function App() {
   const [state, setState] = useState(mockApi.load)
   const [route, setRoute] = useState(() => location.hash.slice(1))
   const [saved, setSaved] = useState(true)
+  const [authError, setAuthError] = useState('')
+  const [logoutPending, setLogoutPending] = useState(false)
+  const [sessionChecking, setSessionChecking] = useState(authApi.configured)
   const [path, query = ''] = route.split('?')
   const [page, id = '', subpage = ''] = path.startsWith('/') ? path.slice(1).split('/') : []
   const user = state.members.find((member) => member.id === state.userId)
+  const work = state.works.find((item) => item.id === id)
+  const authPage = page === 'login' || page === 'signup' || page === 'reset-password'
 
   useEffect(() => {
     const handleRoute = () => setRoute(location.hash.slice(1))
@@ -58,29 +67,72 @@ export function App() {
     return () => cancelAnimationFrame(frame)
   }, [state])
 
+  useEffect(() => {
+    if (!authApi.configured) return
+    let active = true
+    authApi.me().then((member) => {
+      if (!active) return
+      setState((current) => ({
+        ...current,
+        userId: member.id,
+        members: [...current.members.filter((item) => item.id !== member.id), member],
+      }))
+    }).catch(() => {}).finally(() => { if (active) setSessionChecking(false) })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    if (!sessionChecking && !logoutPending && !user && (page === 'me' || (page === 'compose' && (!id || work)))) {
+      location.hash = authHref('login', route)
+    }
+  }, [id, logoutPending, page, route, sessionChecking, user, work])
+
+  useEffect(() => {
+    if (!logoutPending || user) return
+    if (page) location.hash = '/'
+    else setLogoutPending(false)
+  }, [logoutPending, page, user])
+
   const update = useCallback((change: MockChange) => setState(change), [])
+  const onAuthenticated = useCallback((member: Member) => {
+    setState((current) => ({
+      ...current,
+      userId: member.id,
+      members: [...current.members.filter((item) => item.id !== member.id), member],
+    }))
+  }, [])
+  const logout = useCallback(async () => {
+    if (authApi.configured) {
+      try { await authApi.logout() }
+      catch { setAuthError('로그아웃을 완료하지 못했습니다. 다시 시도해 주세요.'); return }
+    }
+    setAuthError('')
+    setState(mockApi.changeSession(null))
+    setLogoutPending(true)
+  }, [])
 
   function toggleLike(work: Artwork) {
     const userId = state.userId
     if (!userId) {
-      location.hash = '/login'
+      location.hash = authHref('login')
       return
     }
     update(mockApi.toggleLike(work.id, userId))
   }
 
   const props = { state, update, toggleLike }
-  const work = state.works.find((item) => item.id === id)
   let screen
 
   switch (page) {
-    case undefined: screen = <Home state={state} anchor={route} toggleLike={toggleLike} />; break
+    case undefined:
+    case '': screen = <Home state={state} anchor={route} toggleLike={toggleLike} />; break
     case 'works': screen = id === 'community'
       ? <CommunityPosts state={state} toggleLike={toggleLike} />
       : <Works state={state} filter={id === 'sale' || id === 'auction' ? id : 'all'} toggleLike={toggleLike} />; break
     case 'artwork': screen = work ? <ArtworkDetail key={id} work={work} {...props} /> : <DetailLayout title="작품을 찾을 수 없습니다" />; break
     case 'compose': {
       if (id && !work) screen = <DetailLayout title="작품을 찾을 수 없습니다" />
+      else if (!user) screen = null
       else if (work && work.type !== 'community') screen = <TradeCompose key={id} work={work} {...props} />
       else screen = <PostCompose key={id} work={work} state={state} update={update} />
       break
@@ -90,10 +142,11 @@ export function App() {
     case 'prompt': screen = <Prompt key={id} id={id} {...props} />; break
     case 'prompts': screen = <Prompt key="contest" id="contest" {...props} />; break
     case 'studios': screen = <Studios state={state} />; break
-    case 'login':
-    case 'signup': screen = <Auth key={page} signup={page === 'signup'} {...props} />; break
-    case 'profile': screen = <Profile id={id} {...props} />; break
-    case 'me': screen = user ? <Profile id={user.id} tab={id} {...props} /> : <DetailLayout title="마이페이지"><Button asChild><a href="#/login">로그인</a></Button></DetailLayout>; break
+    case 'login': screen = <LoginScreen query={query} userId={state.userId} onAuthenticated={onAuthenticated} />; break
+    case 'signup': screen = <SignupScreen query={query} />; break
+    case 'reset-password': screen = <ResetPasswordScreen query={query} />; break
+    case 'profile': screen = <Profile id={id} onLogout={logout} {...props} />; break
+    case 'me': screen = user ? <Profile id={user.id} tab={id} onLogout={logout} {...props} /> : null; break
     case 'notice': {
       const pageNumber = Number(subpage)
       screen = id && id !== 'page'
@@ -117,8 +170,8 @@ export function App() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="wrap header-inner">
+      {!authPage && <header className="site-header">
+        <div className={`wrap header-inner${page === 'works' || page === 'studios' ? ' header-inner-wide' : ''}`}>
           <a className="wordmark" href="#"><img src={logo} alt="Atelier 홈" /></a>
           <NavigationMenu viewport={false} aria-label="주 메뉴" className="site-navigation">
             <NavigationMenuList>
@@ -130,14 +183,18 @@ export function App() {
             </NavigationMenuList>
           </NavigationMenu>
           <div className="header-actions">
-            <Button asChild variant="ghost"><a href={user ? '#/me' : '#/login'}>{user ? '마이페이지' : '로그인'}</a></Button>
-            <Button asChild><a href="#/compose"><span aria-hidden="true">＋</span> 작품 등록</a></Button>
+            {user ? <>
+              <Button asChild variant="ghost"><a href="#/me">마이페이지</a></Button>
+              <Button variant="ghost" onClick={logout}>로그아웃</Button>
+            </> : <Button asChild variant="ghost"><a href={authHref('login')}>로그인</a></Button>}
+            {user && <Button asChild><a href="#/compose"><span aria-hidden="true">＋</span> 작품 등록</a></Button>}
           </div>
         </div>
-      </header>
+      </header>}
+      {authError && <Alert variant="destructive" role="alert"><AlertDescription>{authError}</AlertDescription></Alert>}
       {!saved && <Alert role="status"><AlertDescription>브라우저 저장 공간을 사용할 수 없어 새로고침하면 변경사항이 사라질 수 있습니다.</AlertDescription></Alert>}
       <Suspense fallback={<ScreenSkeleton page={page} />}>{screen}</Suspense>
-      <footer className="site-footer">
+      {!authPage && <footer className="site-footer">
         <div className="wrap footer-inner">
           <div><a href="#" className="wordmark"><img src={logo} alt="Atelier 홈" /></a><p>커뮤니티 · 전시관 · 작업실 · 아트마켓</p></div>
           <nav aria-label="서비스 안내">
@@ -146,7 +203,7 @@ export function App() {
             <Button asChild variant="link" className="px-0"><a href="#/terms">이용약관</a></Button>
           </nav>
         </div>
-      </footer>
+      </footer>}
     </>
   )
 }

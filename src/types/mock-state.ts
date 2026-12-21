@@ -7,6 +7,7 @@ interface Entry {
 }
 
 export interface MockState {
+  authVersion: number
   works: Artwork[]
   members: Member[]
   userId: string | null

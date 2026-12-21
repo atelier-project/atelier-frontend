@@ -13,6 +13,7 @@ import { storeArtworkImages } from '@/services/artwork-images'
 import { mockApi } from '@/services/mock-api'
 import type { Artwork } from '@/types/artwork'
 import type { ScreenProps } from '@/types/screen'
+import { authHref } from '@/utils/auth-navigation'
 
 const maxPhotos = 10
 const maxPhotoSize = 10 * 1024 * 1024
@@ -108,7 +109,7 @@ export function PostCompose({ work, state, update }: Pick<ScreenProps, 'state' |
   }
 
   if (!userId) return <DetailLayout title={heading} back={listLink} description="로그인한 회원만 작품을 등록할 수 있어요.">
-    <Button asChild size="lg"><a href="#/login">로그인</a></Button>
+    <Button asChild size="lg"><a href={authHref('login')}>로그인</a></Button>
   </DetailLayout>
   if (work && work.authorId !== userId) return <DetailLayout title={heading} back={listLink}><EmptyMessage>내 작품만 수정할 수 있어요.</EmptyMessage></DetailLayout>
 

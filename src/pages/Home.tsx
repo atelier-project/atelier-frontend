@@ -212,7 +212,7 @@ function HomeFeed({ state, initialFilter, toggleLike }: {
       <div className="wrap">
         <div className="home-section-heading">
           <h2 id="feed-title">작품 피드</h2>
-          <a href="#/compose" className="text-link">작품 등록 <span aria-hidden="true">＋</span></a>
+          {state.userId && <a href="#/compose" className="text-link">작품 등록 <span aria-hidden="true">＋</span></a>}
         </div>
         <div className="feed-filters" role="group" aria-label="피드 게시물 유형">
           {feedFilters.map((type) => (
@@ -275,7 +275,7 @@ export function Home({ state, anchor, toggleLike }: { state: MockState; anchor: 
           {(Object.keys(homeSections) as HomeSection[]).map((key) => {
             const { title, Icon } = homeSections[key]
             return (
-              <button key={key} type="button" className="feature-tile" aria-pressed={section === key} aria-controls={key === 'community' ? 'feed' : key === 'excellent' ? 'exhibitions' : 'home-highlights'} onClick={() => {
+              <button key={key} type="button" className="feature-tile" data-section={key} aria-pressed={section === key} aria-controls={key === 'community' ? 'feed' : key === 'excellent' ? 'exhibitions' : 'home-highlights'} onClick={() => {
                 setSelection({ anchor, section: key })
                 if (key === 'community') setFeedJump((count) => count + 1)
               }}>

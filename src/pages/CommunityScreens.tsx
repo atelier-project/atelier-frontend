@@ -1,8 +1,6 @@
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Label } from "@/components/ui/label"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { useState } from 'react'
@@ -16,6 +14,7 @@ import type { ScreenProps } from '@/types/screen'
 import { mockApi } from '@/services/mock-api'
 import { DetailLayout } from '@/components/shared/DetailLayout'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
+import { authHref } from '@/utils/auth-navigation'
 
 export function Exhibition({ id, ...props }: ScreenProps & { id: string }) {
   const item = exhibitions.find((exhibition) => exhibition.id === id)
@@ -45,7 +44,7 @@ export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: st
     <div className="actions studio-actions">
       <p>멤버 {studio.members + joinedMembers.length}명</p>
       {userId ?
-        <Button variant={joined ? "outline" : "default"} size="lg" onClick={() => update(mockApi.toggleStudio(id, userId))}>{joined ? '작업실 탈퇴' : '작업실 가입'}</Button> : <Button asChild size="lg"><a href="#/login">로그인하고 가입</a></Button>}
+        <Button variant={joined ? "outline" : "default"} size="lg" onClick={() => update(mockApi.toggleStudio(id, userId))}>{joined ? '작업실 탈퇴' : '작업실 가입'}</Button> : <Button asChild size="lg"><a href={authHref('login')}>로그인하고 가입</a></Button>}
     </div>
     <Tabs value={tab} onValueChange={(value) => setTab(value as typeof tab)}>
       <TabsList variant="line" aria-label="작업실 메뉴">
@@ -91,7 +90,7 @@ export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: st
       }}>
         <Label><span className="sr-only">제출할 작품</span><NativeSelect name="work">{myWorks.map((work) => <NativeSelectOption key={work.id} value={work.id}>{work.title}</NativeSelectOption>)}</NativeSelect></Label>
         <Button size="lg">작품 제출</Button>
-      </form> : <Button asChild size="lg"><a href="#/compose">참여할 작품 등록</a></Button> : <Button asChild size="lg"><a href="#/login">로그인하고 참여</a></Button>}
+      </form> : <Button asChild size="lg"><a href="#/compose">참여할 작품 등록</a></Button> : <Button asChild size="lg"><a href={authHref('login')}>로그인하고 참여</a></Button>}
       <p role="status">{note}</p>
     </Card>
     <section className="detail-section stack">
@@ -103,64 +102,38 @@ export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: st
   </DetailLayout>
 }
 
-export function Auth({ state, update, signup }: ScreenProps & { signup: boolean }) {
-  const [error, setError] = useState('')
-  return <DetailLayout title={signup ? '회원가입' : '로그인'} description="프로토타입 계정으로 Atelier를 이용할 수 있습니다.">
-    <form className="field-form" onSubmit={(event) => {
-      event.preventDefault()
-      const data = new FormData(event.currentTarget)
-      const email = String(data.get('email')).trim().toLowerCase()
-      const existing = state.members.find((member) => member.email === email)
-      if (signup) {
-        const name = String(data.get('name')).trim()
-        if (!name || existing) {
-          setError(existing ? '이미 사용 중인 이메일입니다.' : '이름을 입력해주세요.')
-          return
-        }
-        update(mockApi.signUp(name, email))
-      } else if (existing) {
-        update(mockApi.changeSession(existing.id))
-      } else {
-        setError('이메일을 확인하거나 회원가입을 진행해주세요.')
-        return
-      }
-      location.hash = '/me'
-    }}>
-      {signup && <Label>이름<Input name="name" required maxLength={30} autoComplete="name" /></Label>}
-      <Label>이메일<Input type="email" name="email" required autoComplete="email" /></Label>
-      {error && <Alert variant="destructive"><AlertDescription>{error}</AlertDescription></Alert>}
-      <Button size="lg">{signup ? '가입하기' : '로그인'}</Button>
-      {signup ? <a href="#/login" className="text-link">이미 계정이 있나요? 로그인</a> : <>
-        <Button type="button" variant="outline" size="lg" onClick={() => {
-          update(mockApi.changeSession('guest'))
-          location.hash = '/me'
-        }}>체험 계정으로 시작</Button>
-        <a href="#/signup" className="text-link">처음 방문했나요? 회원가입</a>
-      </>}
-    </form>
-  </DetailLayout>
-}
-
-export function Profile({ id, tab, state, update, toggleLike }: ScreenProps & { id: string; tab?: string }) {
+export function Profile({ id, tab, state, update, toggleLike, onLogout }: ScreenProps & { id: string; tab?: string; onLogout: () => void }) {
   const member = state.members.find((item) => item.id === id)
   if (!member) return <DetailLayout title="프로필을 찾을 수 없습니다" />
   const own = state.userId === id
   const works = state.works.filter((work) => work.authorId === id)
+  const likedWorks = state.works.filter((work) => state.likes[work.id]?.includes(id))
+  const myComments = Object.entries(state.comments).flatMap(([workId, comments]) =>
+    comments.filter((comment) => comment.authorId === id).map((comment) => ({ ...comment, workId })),
+  )
   const history = state.transactions.filter((item) => item.authorId === id)
   const journal = state.journal[id] ?? []
 
   return <DetailLayout title={own ? `${member.name}의 마이페이지` : member.name} description={member.bio}>
     {own && <div className="profile-menu">
       <Button asChild variant="ghost"><a href="#/me" aria-current={!tab ? 'page' : undefined}>내 작품</a></Button>
+      <Button asChild variant="ghost"><a href="#/me/likes" aria-current={tab === 'likes' ? 'page' : undefined}>좋아요한 작품</a></Button>
+      <Button asChild variant="ghost"><a href="#/me/comments" aria-current={tab === 'comments' ? 'page' : undefined}>내 댓글</a></Button>
       <Button asChild variant="ghost"><a href="#/me/journal" aria-current={tab === 'journal' ? 'page' : undefined}>그림 성장 기록</a></Button>
       <Button asChild variant="ghost"><a href="#/me/trades" aria-current={tab === 'trades' ? 'page' : undefined}>거래 내역</a></Button>
-      <Button variant="link" className="h-auto p-0" onClick={() => {
-        update(mockApi.changeSession(null))
-        location.hash = '/login'
-      }}>로그아웃</Button>
+      <Button variant="link" className="h-auto p-0" onClick={onLogout}>로그아웃</Button>
     </div>}
     <section className="detail-section stack">
-      {own && tab === 'journal' ? <>
+      {own && tab === 'likes' ? <>
+        <h2>좋아요한 작품</h2>
+        {likedWorks.length ? <WorkGrid works={likedWorks} state={state} update={update} toggleLike={toggleLike} /> : <EmptyMessage>좋아요한 작품이 없습니다.</EmptyMessage>}
+      </> : own && tab === 'comments' ? <>
+        <h2>내 댓글</h2>
+        {myComments.length ? <ul className="entry-list">{myComments.map((comment) => <li key={comment.id}>
+          <a className="text-link" href={`#/artwork/${comment.workId}`}>{state.works.find((work) => work.id === comment.workId)?.title ?? '삭제된 작품'}</a>
+          <p>{comment.text}</p>
+        </li>)}</ul> : <EmptyMessage>작성한 댓글이 없습니다.</EmptyMessage>}
+      </> : own && tab === 'journal' ? <>
         <h2>그림 성장 기록</h2>
         {journal.length ? <ul className="entry-list">{journal.map((entry) => <li key={entry.id}>{entry.text}</li>)}</ul> : <EmptyMessage>첫 작업 기록을 남겨보세요.</EmptyMessage>}
         <TextForm label="오늘의 연습과 발견을 기록해 보세요" submit="기록 추가" onSubmit={(text) => update(mockApi.addEntry('journal', id, id, text))} />

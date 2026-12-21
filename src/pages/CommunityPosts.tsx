@@ -81,7 +81,7 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
             setQuery(value)
             setLimit(pageSize)
           }}
-          action={<Button asChild><a href="#/compose"><Plus /> 작품 등록</a></Button>}
+          action={state.userId ? <Button asChild><a href="#/compose"><Plus /> 작품 등록</a></Button> : undefined}
         >
           <div className="browse-toolbar-start">
             <div className="browse-filters" role="group" aria-label="작품 사진 필터">
