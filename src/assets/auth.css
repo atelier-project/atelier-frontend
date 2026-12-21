@@ -41,8 +41,10 @@
 .auth-code-row > label { min-width: 0; flex: 1; }
 .auth-code-row > [data-slot="button"] { flex: none; min-height: 48px; }
 .auth-nickname { display: flex; align-items: end; gap: 9px; }
+.auth-nickname-field { display: grid; gap: 5px; }
 .auth-nickname > label { display: grid; min-width: 0; flex: 1; gap: 7px; font-size: .85rem; font-weight: 700; }
 .auth-nickname > [data-slot="button"] { flex: none; min-height: 48px; }
+.auth-inline-error { color: #b42318; font-size: .75rem; line-height: 1.4; }
 .auth-field-help { color: #736c65; font-size: .76rem; line-height: 1.45; }
 .auth-form .auth-consent { display: flex; align-items: flex-start; gap: 9px; font-size: .82rem; font-weight: 400; line-height: 1.5; }
 .auth-consent input { width: 17px; height: 17px; flex: none; margin-top: 1px; accent-color: #99553f; }

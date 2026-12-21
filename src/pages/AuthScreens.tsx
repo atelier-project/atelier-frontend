@@ -206,21 +206,23 @@ export function SignupScreen({ query }: { query: string }) {
       <VerificationField channel="email" contact={email} onChange={setEmail} />
       <Label>비밀번호<Input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={64} required placeholder="영문·숫자 포함 8~64자" /></Label>
       <Label>비밀번호 확인<Input name="passwordConfirmation" type="password" autoComplete="new-password" required placeholder="비밀번호 다시 입력" /></Label>
-      <div className="auth-nickname">
-        <Label>닉네임<Input name="nickname" autoComplete="nickname" minLength={3} maxLength={26} required disabled={nicknameChecking} value={nickname} onChange={(event) => { setNickname(event.target.value); setNicknameAvailable(false); setNicknameError('') }} placeholder="영문 소문자·숫자·_·. 3~26자" /></Label>
-        <Button type="button" variant="outline" disabled={nicknameChecking || nicknameAvailable} onClick={() => { void (async () => {
-          if (!validNickname(nickname)) { setNicknameError('영문 소문자·숫자·_·.을 사용해 3~26자로 입력해 주세요.'); return }
-          setNicknameChecking(true)
-          setNicknameError('')
-          try {
-            const available = await authApi.nicknameAvailable(nickname)
-            setNicknameAvailable(available)
-            if (!available) setNicknameError('이미 사용 중인 닉네임입니다.')
-          } catch (error) { setNicknameError(errorMessage(error)) }
-          finally { setNicknameChecking(false) }
-        })() }}>{nicknameAvailable ? '사용 가능' : nicknameChecking ? '확인 중…' : '중복 확인'}</Button>
+      <div className="auth-nickname-field">
+        <div className="auth-nickname">
+          <Label>닉네임<Input name="nickname" autoComplete="nickname" minLength={3} maxLength={26} required disabled={nicknameChecking} aria-invalid={Boolean(nicknameError)} aria-describedby={nicknameError ? 'nickname-error' : undefined} value={nickname} onChange={(event) => { setNickname(event.target.value); setNicknameAvailable(false); setNicknameError('') }} placeholder="영문 소문자·숫자·_·. 3~26자" /></Label>
+          <Button type="button" variant="outline" disabled={nicknameChecking || nicknameAvailable} onClick={() => { void (async () => {
+            if (!validNickname(nickname)) { setNicknameError('영문 소문자·숫자·_·.을 사용해 3~26자로 입력해 주세요.'); return }
+            setNicknameChecking(true)
+            setNicknameError('')
+            try {
+              const available = await authApi.nicknameAvailable(nickname)
+              setNicknameAvailable(available)
+              if (!available) setNicknameError('이미 사용 중인 닉네임입니다.')
+            } catch (error) { setNicknameError(errorMessage(error)) }
+            finally { setNicknameChecking(false) }
+          })() }}>{nicknameAvailable ? '사용 가능' : nicknameChecking ? '확인 중…' : '중복 확인'}</Button>
+        </div>
+        {nicknameError && <p id="nickname-error" className="auth-inline-error" role="alert">{nicknameError}</p>}
       </div>
-      <FormError message={nicknameError} />
       <Label>이름<Input name="name" autoComplete="name" required placeholder="실명 입력" /></Label>
       <Label>생년월일<Input name="birthDate" type="date" max={ageCutoff()} required /></Label>
       <Label className="auth-consent"><input name="agreedToTerms" type="checkbox" required /><span><a href="#/terms" target="_blank" rel="noreferrer">이용약관</a>을 확인했으며 필수 약관에 동의합니다.</span></Label>
