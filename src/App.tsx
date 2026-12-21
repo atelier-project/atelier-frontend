@@ -143,7 +143,7 @@ export function App() {
     case undefined:
     case '': screen = <Home state={state} anchor={route} toggleLike={toggleLike} />; break
     case 'works': screen = id === 'community'
-      ? <CommunityPosts state={state} toggleLike={toggleLike} />
+      ? <CommunityPosts key={subpage} popularOnly={subpage === 'popular'} state={state} toggleLike={toggleLike} />
       : <Works state={state} filter={id === 'sale' || id === 'auction' ? id : 'all'} toggleLike={toggleLike} />; break
     case 'artwork': screen = work ? <ArtworkDetail key={id} work={work} {...props} /> : <DetailLayout title="작품을 찾을 수 없습니다" />; break
     case 'compose': {

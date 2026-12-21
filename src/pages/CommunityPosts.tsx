@@ -1,3 +1,4 @@
+import { CommunitySidebar } from '@/components/shared/CommunitySidebar'
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, Eye, Plus } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
@@ -6,7 +7,7 @@ import { PostGallery } from '@/components/artwork/PostGallery'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { Button } from '@/components/ui/button'
 import { BrowseHeader } from '@/components/shared/BrowseHeader'
-import { members as sampleMembers, studios } from '@/services/catalog'
+import { members as sampleMembers } from '@/services/catalog'
 import type { Artwork } from '@/types/artwork'
 import type { MockState } from '@/types/mock-state'
 
@@ -15,17 +16,14 @@ type PostSort = 'latest' | 'likes' | 'views'
 
 const sortLabels: Record<PostSort, string> = { latest: '최신순', likes: '좋아요순', views: '조회수순' }
 const sampleAvatars = new Map(sampleMembers.map((member) => [member.id, member.avatarUrl]))
-export function CommunityPosts({ state, toggleLike }: { state: MockState; toggleLike: (work: Artwork) => void }) {
-  const [sort, setSort] = useState<PostSort>('latest')
-  const [popularOnly, setPopularOnly] = useState(false)
+export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly: boolean; state: MockState; toggleLike: (work: Artwork) => void }) {
+  const [sort, setSort] = useState<PostSort>(popularOnly ? 'likes' : 'latest')
   const [query, setQuery] = useState('')
   const [multiplePhotos, setMultiplePhotos] = useState(false)
   const [limit, setLimit] = useState(pageSize)
   const more = useRef<HTMLDivElement>(null)
   const likeCount = (work: Artwork) => work.likes + (state.likes[work.id]?.length ?? 0)
   const members = new Map(state.members.map((member) => [member.id, member]))
-  const userId = state.userId
-  const joinedStudios = userId ? studios.filter((studio) => (state.joined[studio.id] ?? []).includes(userId)) : []
   const searchTerms = query.normalize('NFC').trim().toLowerCase().split(/\s+/).filter(Boolean)
   const works = state.works.filter((work) => {
     if (work.type !== 'community' || (multiplePhotos && work.images.length < 2) || (popularOnly && !likeCount(work))) return false
@@ -53,27 +51,7 @@ export function CommunityPosts({ state, toggleLike }: { state: MockState; toggle
 
   return (
     <main id="main" className="wrap section community-posts">
-      <aside className="community-posts-sidebar" aria-label="커뮤니티 탐색">
-        <div role="group" aria-label="커뮤니티">
-          <h2>커뮤니티</h2>
-          {[false, true].map((popular) => (
-            <button key={String(popular)} type="button" aria-pressed={popularOnly === popular} onClick={() => {
-              setPopularOnly(popular)
-              setSort(popular ? 'likes' : 'latest')
-              setLimit(pageSize)
-            }}>{popular ? '인기 게시글' : '전체 게시글'}</button>
-          ))}
-        </div>
-        <nav aria-label="창작 활동">
-          <h2>창작 활동</h2>
-          <a href="#/prompt/monthly">공통 그림 주제</a>
-          <a href="#/prompts">미술대회</a>
-        </nav>
-        <nav aria-label="작업실">
-          <h2>작업실</h2>
-          {joinedStudios.length ? joinedStudios.map((studio) => <a key={studio.id} href={`#/studio/${studio.id}`}>{studio.name}</a>) : <p className="community-posts-studio-empty">가입한 작업실이 없습니다.</p>}
-        </nav>
-      </aside>
+      <CommunitySidebar state={state} popularOnly={popularOnly} />
       <div className="community-posts-content">
         <BrowseHeader
           title={popularOnly ? '인기 게시글' : '커뮤니티 게시글'}
