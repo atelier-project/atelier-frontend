@@ -27,6 +27,7 @@ export function ArtworkCard({ work, state, onLike, market = false, now = 0 }: { 
         <a className="art-image" href={href} aria-label={`${work.title} 상세 보기`}>
           <LoadingImage src={work.images[0]} alt="" loading="lazy" />
         </a>
+        {work.type === 'sale' && (work.sold || work.reserved) && <span className="market-deadline">{work.sold ? '판매 완료' : '예약 중'}</span>}
         {work.endsAt && <span className="market-deadline">{closed ? "경매 종료" : Date.parse(work.endsAt) - now < 86400000 ? "마감 임박" : 'D-' + Math.floor((Date.parse(work.endsAt) - now) / 86400000)}</span>}
         {likeButton}
       </div>

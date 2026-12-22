@@ -1,4 +1,5 @@
-﻿import { Globe, LogOut, Pencil, Plus } from 'lucide-react'
+import { startChat, canChat } from '@/services/chat'
+import { Globe, LogOut, Pencil, Plus } from 'lucide-react'
 import {
   FaArtstation, FaBehance, FaBluesky, FaDribbble, FaFacebook, FaGithub, FaInstagram,
   FaLinkedin, FaPinterest, FaThreads, FaTiktok, FaXTwitter, FaYoutube,
@@ -72,7 +73,7 @@ export function ProfileSidebar({ member, works, state, update, onLogout }: Props
   const preview = draft && socialUrl(draft.sns.trim())
   const link = socialUrl(profile.sns)
   const bids = new Set(state.transactions.filter(t => t.authorId === member.id && t.type === '입찰').map(t => t.workId))
-  const sold = works.filter(w => w.closed && state.transactions.some(t => t.workId === w.id && t.type === '구매 요청'))
+  const sold = works.filter(w => w.sold || w.closed && state.transactions.some(t => t.workId === w.id && t.type === '구매 요청'))
   const auctions = works.filter(w => w.type === 'auction')
 
   return <aside className="profile-info">
@@ -89,6 +90,7 @@ export function ProfileSidebar({ member, works, state, update, onLogout }: Props
       <p className={!profile.about ? 'profile-hint' : ''}>{profile.about || fields[1][2]}</p>
       {own && <Button variant="outline" className="mt-4 w-full" onClick={() => setDraft(profile)}><Pencil />프로필 수정</Button>}
     </section>}
+    {!own && (!state.userId || canChat(state.userId)) && canChat(member.id) && <Button variant="outline" className="col-span-full" onClick={() => startChat(member.id)}>메시지 보내기</Button>}
     <section className="profile-stats">
       <h2>활동 정보</h2>
       <dl>

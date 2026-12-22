@@ -1,3 +1,5 @@
+import { Messenger } from '@/components/Messenger'
+import { canChat } from '@/services/chat'
 import { PreferencesMenu } from '@/components/shared/PreferencesMenu'
 import { usePreferences } from '@/services/preferences'
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
@@ -259,6 +261,7 @@ export function App() {
           {screen}
         </Suspense>
       </div>
+      {user && canChat(user.id) && !authPage && <Messenger key={user.id} me={user.id} state={state} update={update} />}
       {paint && <PagePaint dark={dark} />}
       {!authPage && <footer className="site-footer">
         <div className="wrap footer-inner">

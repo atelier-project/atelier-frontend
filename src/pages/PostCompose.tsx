@@ -14,7 +14,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { storeArtworkImages } from '@/services/artwork-images'
 import { apiBase } from '@/services/api-base'
-import { loadDetail, savePost } from '@/services/community'
+import { communityRequest, loadMarket, loadDetail, savePost } from '@/services/community'
 import { mockApi } from '@/services/mock-api'
 import { categories } from '@/services/catalog'
 import { won } from '@/utils/format'
@@ -141,6 +141,24 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
     setSaving(true)
     setError('')
     try {
+      if (market && !work && apiBase && userId !== '-11006') {
+        const imageIds = []
+        for (const photo of photos) {
+          if (!photo.file) continue
+          const upload = new FormData()
+          upload.append('file', photo.file)
+          imageIds.push((await communityRequest<{ id: number }>('/posts/images', 'POST', upload)).id)
+        }
+        const post = await communityRequest<number>('/chat/listings', 'POST', {
+          title: trimmedTitle, description: description.trim(), imageIds, kind, price: Number(price),
+          dimensions: String(data.get('dimensions')).trim(), condition: String(data.get('condition')),
+          delivery, place: pickup ? place.trim() : undefined,
+          ...(auction && { endsAt: end + ':00', buyNow: Number(buyNow) || undefined }),
+        })
+        update(await loadMarket(new AbortController().signal))
+        if (active.current) location.hash = '/artwork/market-' + post
+        return
+      }
       if (!market && apiBase && (!work || work.remote)) {
         const savedId = await savePost(work, trimmedTitle, description.trim(), photos)
         update(await loadDetail(savedId))
@@ -180,14 +198,14 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
   </DetailLayout>
   if (work && work.authorId !== userId) return <DetailLayout title={heading} back={listLink}><EmptyMessage>{"내 게시글만 수정할 수 있어요."}</EmptyMessage></DetailLayout>
 
-  if (work?.marketSeed) return <DetailLayout title={heading} back={listLink}>DB에서 제공하는 데모 작품입니다.</DetailLayout>
+  if (work?.marketSeed) return <DetailLayout title={heading} back={listLink}>마켓에 공개된 작품은 이 화면에서 수정할 수 없습니다.</DetailLayout>
   if (work && market && (work.closed || (work.endsAt && Date.parse(work.endsAt) <= Date.now())
     || state.transactions.some(t => t.workId === work.id))) {
     return <DetailLayout title={heading} back={listLink}>{"거래가 시작되었거나 종료된 작품은 수정할 수 없습니다."}</DetailLayout>
   }
 
   return (
-    <DetailLayout title={heading} back={listLink} description={market ? "첫 사진이 대표 이미지가 됩니다. 등록한 작품은 이 브라우저에 저장됩니다." : "작품 사진을 올리거나, 함께 나누고 싶은 이야기를 글로 적어 보세요."}>
+    <DetailLayout title={heading} back={listLink} description={market ? "첫 사진이 대표 이미지가 됩니다. 일반 회원의 새 작품은 마켓에 공개됩니다." : "작품 사진을 올리거나, 함께 나누고 싶은 이야기를 글로 적어 보세요."}>
       <form className="post-compose" onSubmit={(event) => { void submit(event) }}>
         <fieldset disabled={saving || draftBusy} className="post-compose-grid">
           <section aria-labelledby="post-photo-heading">
