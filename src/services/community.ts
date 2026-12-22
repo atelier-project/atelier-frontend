@@ -48,13 +48,33 @@ export async function loadCommunity(signal: AbortSignal): Promise<MockChange> {
   }
 }
 
-export async function loadDetail(id: string, signal?: AbortSignal): Promise<MockChange> {
+// The comments endpoint returns fixed pages of 20.
+export const COMMENT_BATCH_SIZE = 20
+
+function fetchReplies(id: string, page: number, signal?: AbortSignal) {
+  return communityRequest<Reply[]>('/posts/' + id + '/comments?format=screen&page=' + page, 'GET', undefined, signal)
+}
+
+export async function loadMoreReplies(id: string, page: number, signal: AbortSignal) {
+  const batch = await fetchReplies(id, page, signal)
+  const change: MockChange = state => {
+    const existing = state.comments[id] ?? []
+    const ids = new Set(existing.map(c => c.id))
+    return {
+      ...state, members: mergeMembers(state, batch.map(c => c.author)),
+      comments: { ...state.comments, [id]: [...existing, ...batch.filter(c => !ids.has(c.id))] },
+    }
+  }
+  return { change, last: batch.length < COMMENT_BATCH_SIZE }
+}
+
+export async function loadDetail(id: string, signal?: AbortSignal, limit = COMMENT_BATCH_SIZE): Promise<MockChange> {
   const post = await communityRequest<Post>('/posts/' + id + '?format=screen', 'GET', undefined, signal)
   const replies: Reply[] = []
-  for (let page = 0; replies.length < post.comments; page++) {
-    const batch = await communityRequest<Reply[]>('/posts/' + id + '/comments?format=screen&page=' + page, 'GET', undefined, signal)
+  for (let page = 0; replies.length < Math.min(post.comments, limit); page++) {
+    const batch = await fetchReplies(id, page, signal)
     replies.push(...batch)
-    if (batch.length < 20) break
+    if (batch.length < COMMENT_BATCH_SIZE) break
   }
   return state => ({
     ...state, members: mergeMembers(state, [post.author, ...replies.map(c => c.author)]),
