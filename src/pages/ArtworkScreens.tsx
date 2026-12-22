@@ -27,7 +27,8 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
   const [pageError, setPageError] = useState(false)
   const [exhausted, setExhausted] = useState(false)
   const counted = useRef(false)
-  const submittingComment = useRef(false)
+  const [editing, setEditing] = useState<{ id: string; text: string }>()
+  const [saving, setSaving] = useState(false)
   const [pendingLikes, setPendingLikes] = useState<ReadonlySet<string>>(new Set())
   const likeRequests = useRef(new Set<string>())
   const userId = state.userId
@@ -83,7 +84,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
   }
 
   async function showMore() {
-    if (!hasMore || pendingPage.current || initialLoading || submittingComment.current) return
+    if (!hasMore || pendingPage.current || initialLoading || saving) return
     const controller = new AbortController()
     pendingPage.current = controller
     setLoadingMore(true)
@@ -127,13 +128,47 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
     update(mockApi.viewCommunityPost(work.id))
   }, [update, work.id, work.remote, userId])
 
+  async function deletePost() {
+    if (saving || userId !== work.authorId || !window.confirm('게시글을 삭제하시겠어요?')) return
+    setSaving(true)
+    try {
+      if (work.remote) await communityRequest('/posts/' + work.id, 'DELETE')
+      pendingPage.current?.abort()
+      update(current => {
+        const comments = { ...current.comments }
+        const likes = { ...current.likes }
+        delete comments[work.id]
+        delete likes[work.id]
+        return { ...current, comments, likes, works: current.works.filter(item => item.id !== work.id) }
+      })
+      location.hash = '/works/community'
+    } catch {
+      setNote('게시글을 삭제하지 못했습니다. 다시 시도해 주세요.')
+      setSaving(false)
+    }
+  }
+
   async function saveComment(text?: string, commentId?: string) {
-    if (!userId) return
-    if (!work.remote) {
-      update(commentId ? mockApi.deleteComment(work.id, commentId, userId)
-        : mockApi.addEntry('comments', work.id, userId, text!))
-    } else {
-      try {
+    if (!userId || saving) return
+    if (commentId && !comments.some(c => c.id === commentId && c.authorId === userId)) return
+    if (text === undefined && !window.confirm('댓글을 삭제하시겠어요?')) return
+    setSaving(true)
+    setNote('')
+    try {
+      if (commentId && text !== undefined) {
+        if (work.remote) await communityRequest('/posts/' + work.id + '/comments/' + commentId, 'PUT', { content: text })
+        update(current => ({
+          ...current, comments: { ...current.comments, [work.id]: (current.comments[work.id] ?? []).map(
+            c => c.id === commentId ? { ...c, text } : c
+          ) },
+        }))
+        setEditing(undefined)
+        return
+      }
+      if (!work.remote) {
+        update(commentId ? mockApi.deleteComment(work.id, commentId, userId)
+          : mockApi.addEntry('comments', work.id, userId, text!))
+      } else {
         const path = '/posts/' + work.id + '/comments'
         if (commentId) await communityRequest(path + '/' + commentId, 'DELETE')
         else await communityRequest(path, 'POST', { content: text })
@@ -145,13 +180,16 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
         const limit = commentId ? commentLimit : COMMENT_PAGE_SIZE
         update(await loadDetail(work.id, undefined, limit))
         nextPage.current = Math.ceil(limit / COMMENT_BATCH_SIZE)
-        setNote('')
-      } catch { setNote("댓글 변경을 확인할 수 없습니다. 새로고침해 주세요."); return }
-    }
-    if (!commentId) {
-      setCommentText('')
-      setCommentLimit(COMMENT_PAGE_SIZE)
-      scrollBox.current?.scrollTo(0, 0)
+      }
+      if (!commentId) {
+        setCommentText('')
+        setCommentLimit(COMMENT_PAGE_SIZE)
+        scrollBox.current?.scrollTo(0, 0)
+      }
+    } catch {
+      setNote('댓글 변경을 확인할 수 없습니다. 새로고침해 주세요.')
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -211,7 +249,10 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
             <a href={`#/profile/${work.authorId}`}>{author?.name ?? "알 수 없는 작성자"}</a>
             <p>{work.createdAt && <time dateTime={work.createdAt}>{koreanTime(work.createdAt)}</time>}{work.updatedAt && <span>{work.createdAt ? ' · ' : ''}{"수정됨"}</span>}</p>
           </div>
-          {userId === work.authorId && <Button asChild variant="ghost" size="sm"><a href={`#/compose/${work.id}`}>{"수정"}</a></Button>}
+          {userId === work.authorId && <div className="post-owner-actions">
+            <Button asChild variant="ghost" size="sm"><a href={`#/compose/${work.id}`}>{"수정"}</a></Button>
+            <Button variant="ghost" size="sm" disabled={saving || initialLoading} onClick={deletePost}>삭제</Button>
+          </div>}
         </header>
         <div className="community-detail-body">
           <p className="community-detail-kicker">{work.genre ?? "커뮤니티"}</p>
@@ -231,9 +272,8 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
           {userId ? <form className="community-detail-comment-form" onSubmit={(event) => {
             event.preventDefault()
             const text = commentText.trim()
-            if (!text || text.length > 1000 || submittingComment.current) return
-            submittingComment.current = true
-            void saveComment(text).finally(() => { submittingComment.current = false })
+            if (!text || text.length > 1000 || saving) return
+            void saveComment(text)
           }}>
             <Label htmlFor="post-comment-input" className="sr-only">{"댓글 내용"}</Label>
             <Textarea id="post-comment-input" value={commentText} onChange={(event) => setCommentText(event.target.value)}
@@ -243,7 +283,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
                 event.preventDefault()
                 if (!event.repeat) event.currentTarget.form?.requestSubmit()
               }} maxLength={1000} rows={3} placeholder={"작품과 이야기에 대한 생각을 남겨 보세요"} />
-            <div><span>{commentText.length} / 1,000</span><Button type="submit" size="sm" disabled={!commentText.trim()}>{"댓글 등록"}</Button></div>
+            <div><span>{commentText.length} / 1,000</span><Button type="submit" size="sm" disabled={saving || !commentText.trim()}>{"댓글 등록"}</Button></div>
           </form> : <a className="community-detail-login" href={authHref('login')}>{"로그인하고 댓글 남기기 →"}</a>}
           <div className="comment-window">
             <div className="comment-scroll" ref={scrollBox} role="region" aria-label="댓글 목록"
@@ -262,8 +302,26 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
                   <a className="community-detail-avatar community-detail-comment-avatar" href={`#/profile/${comment.authorId}`} aria-label={`${member?.name ?? '작성자'} 프로필`}>
                     {member?.avatarUrl ? <img src={member.avatarUrl} alt="" /> : member?.name.slice(0, 1) ?? '?'}
                   </a>
-                  <div><a className="community-detail-comment-author" href={`#/profile/${comment.authorId}`}>{member?.name ?? "알 수 없는 작성자"}</a><p>{comment.text}</p>
-                    {comment.authorId === userId && <Button className="comment-delete" variant="ghost" size="xs" onClick={() => void saveComment(undefined, comment.id)}>삭제</Button>}
+                  <div><a className="community-detail-comment-author" href={`#/profile/${comment.authorId}`}>{member?.name ?? "알 수 없는 작성자"}</a>
+                    {comment.authorId === userId && editing?.id === comment.id ?
+                      <form onSubmit={event => {
+                        event.preventDefault()
+                        if (editing.text.trim()) void saveComment(editing.text.trim(), comment.id)
+                      }}>
+                        <Textarea autoFocus aria-label="댓글 수정" maxLength={1000} value={editing.text} disabled={saving}
+                          onChange={event => setEditing({ id: comment.id, text: event.target.value })} />
+                        <Button type="button" variant="ghost" size="xs" disabled={saving} onClick={() => setEditing(undefined)}>취소</Button>
+                        <Button type="submit" size="xs" disabled={saving || !editing.text.trim()}>저장</Button>
+                      </form> : <>
+                        <p>{comment.text}</p>
+                        {comment.authorId === userId && <div className="comment-owner-actions">
+                          <Button variant="ghost" size="xs" disabled={saving || !!editing}
+                            onClick={() => setEditing({ id: comment.id, text: comment.text })}>수정</Button>
+                          <Button variant="ghost" size="xs" disabled={saving}
+                            onClick={() => void saveComment(undefined, comment.id)}>삭제</Button>
+                        </div>}
+                      </>}
+
                   </div>
                   <ArtworkLikeButton className="comment-like" size="icon-lg" liked={commentLiked}
                     label={`댓글 좋아요 ${count}개`} disabled={pendingLikes.has(comment.id)}

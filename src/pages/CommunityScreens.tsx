@@ -1,3 +1,8 @@
+import { ProfileSidebar } from './ProfileSidebar'
+import { Copy, Grid3X3, Heart, Images, MessageCircle, ReceiptText } from 'lucide-react'
+import { ArtworkLikeButton } from '@/components/artwork/ArtworkLikeButton'
+import type { Artwork } from '@/types/artwork'
+import '@/assets/profile.css'
 import { Button } from "@/components/ui/button"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Label } from "@/components/ui/label"
@@ -139,7 +144,38 @@ export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: st
   </DetailLayout>
 }
 
+const profileTabs = [
+  ['', '내 작품', Grid3X3],
+  ['likes', '좋아요한 작품', Heart],
+  ['comments', '내 댓글', MessageCircle],
+  ['trades', '거래 내역', ReceiptText],
+] as const
+
+function ProfileGallery({ works, state, toggleLike, empty }: Pick<ScreenProps, 'state' | 'toggleLike'> & { works: Artwork[]; empty: string }) {
+  if (!works.length) return <div className="profile-empty"><Images size={36} strokeWidth={1.3} />{empty}</div>
+  return <div className="profile-gallery">
+    {works.map(work => {
+      const likes = state.likes[work.id] ?? []
+      const count = work.likes + likes.length
+      return <article key={work.id}>
+        <a href={'#/artwork/' + work.id}>
+          <img src={work.images[0]} alt={work.title} loading="lazy" />
+          {work.images.length > 1 && <Copy className="profile-multiple" size={18} aria-label="여러 장" />}
+          <span>{work.title}</span>
+        </a>
+        <ArtworkLikeButton className="profile-heart" label={work.title + ' 좋아요 ' + count + '개'}
+          liked={!!state.userId && likes.includes(state.userId)} onClick={() => toggleLike(work)}>
+          {count}
+        </ArtworkLikeButton>
+      </article>
+    })}
+  </div>
+}
+
 export function Profile({ id, tab, state, update, toggleLike, onLogout }: ScreenProps & { id: string; tab?: string; onLogout: () => void }) {
+  const [deleting, setDeleting] = useState<string>()
+  const [deleteError, setDeleteError] = useState('')
+  const [historyFailed, setHistoryFailed] = useState(false)
   const [historyComments, setHistoryComments] = useState<{ id: string; workId: string; text: string }[]>()
   const remote = state.userId === id && tab === 'comments' && /^-?\d+$/.test(id) && id !== '-11006'
   useEffect(() => {
@@ -155,7 +191,7 @@ export function Profile({ id, tab, state, update, toggleLike, onLogout }: Screen
       }
       setHistoryComments(all.map(c => ({ id: c.id, workId: c.postId, text: c.content })))
     }
-    void load().catch(() => { if (!controller.signal.aborted) setHistoryComments(undefined) })
+    void load().catch(() => { if (!controller.signal.aborted) setHistoryFailed(true) })
     return () => controller.abort()
   }, [id, remote])
   const member = state.members.find((item) => item.id === id)
@@ -166,44 +202,66 @@ export function Profile({ id, tab, state, update, toggleLike, onLogout }: Screen
   const localComments = Object.entries(state.comments).flatMap(([workId, comments]) =>
     comments.filter((comment) => comment.authorId === id).map((comment) => ({ ...comment, workId })),
   )
-  const myComments = remote && historyComments ? historyComments : localComments
-  const history = state.transactions.filter((item) => item.authorId === id)
-  const journal = state.journal[id] ?? []
+  const myComments = historyComments ?? localComments
 
-  return <DetailLayout title={own ? `${member.name}의 마이페이지` : member.name} description={member.bio}>
-    {member.avatarUrl && <img src={member.avatarUrl} className="size-24 rounded-full object-cover" alt={member.name} />}
-    {own && <div className="profile-menu">
-      <Button asChild variant="ghost"><a href="#/me" aria-current={!tab ? 'page' : undefined}>내 작품</a></Button>
-      <Button asChild variant="ghost"><a href="#/me/likes" aria-current={tab === 'likes' ? 'page' : undefined}>좋아요한 작품</a></Button>
-      <Button asChild variant="ghost"><a href="#/me/comments" aria-current={tab === 'comments' ? 'page' : undefined}>내 댓글</a></Button>
-      <Button asChild variant="ghost"><a href="#/me/journal" aria-current={tab === 'journal' ? 'page' : undefined}>그림 성장 기록</a></Button>
-      <Button asChild variant="ghost"><a href="#/me/trades" aria-current={tab === 'trades' ? 'page' : undefined}>거래 내역</a></Button>
-      <Button variant="link" className="h-auto p-0" onClick={onLogout}>로그아웃</Button>
-    </div>}
-    <section className="detail-section stack">
-      {own && tab === 'likes' ? <>
-        <h2>좋아요한 작품</h2>
-        {likedWorks.length ? <WorkGrid works={likedWorks} state={state} update={update} toggleLike={toggleLike} /> : <EmptyMessage>좋아요한 작품이 없습니다.</EmptyMessage>}
-      </> : own && tab === 'comments' ? <>
+  async function deleteMyComment(workId: string, commentId: string) {
+    if (!own || deleting || !window.confirm('댓글을 삭제하시겠어요?')) return
+    setDeleting(commentId)
+    setDeleteError('')
+    try {
+      if (remote || state.works.some(w => w.id === workId && w.remote && w.type === 'community')) {
+        await communityRequest('/posts/' + workId + '/comments/' + commentId, 'DELETE')
+      }
+      setHistoryComments(list => list?.filter(c => c.id !== commentId))
+      update(current => ({
+        ...mockApi.deleteComment(workId, commentId, id)(current),
+        works: current.works.map(w => w.id === workId && w.comments
+          ? { ...w, comments: w.comments - 1 } : w),
+      }))
+    } catch {
+      setDeleteError('댓글을 삭제하지 못했습니다. 다시 시도해 주세요.')
+    } finally {
+      setDeleting(undefined)
+    }
+  }
+  const history = state.transactions.filter((item) => item.authorId === id)
+
+  return <main id="main" className="wrap profile-page">
+    <ProfileSidebar member={member} works={works} state={state} update={update} onLogout={onLogout} />
+    <div className="profile-feed">
+      <nav aria-label="프로필 메뉴">
+        {own ? profileTabs.map(([key, label, Icon]) =>
+          <a key={key} href={key ? '#/me/' + key : '#/me'} aria-current={(tab || '') === key ? 'page' : undefined}>
+            <Icon size={18} />{label}
+          </a>
+        ) : <span><Grid3X3 size={18} />작품 {works.length}</span>}
+      </nav>
+      <section className="stack">
+      {own && tab === 'likes' ?
+        <ProfileGallery works={likedWorks} state={state} toggleLike={toggleLike} empty="좋아요한 작품이 없습니다." />
+      : own && tab === 'comments' ? <>
         <h2>내 댓글</h2>
-        {myComments.length ? <ul className="entry-list">{myComments.map((comment) => <li key={comment.id}>
+        {deleteError && <p role="alert">{deleteError}</p>}
+        {remote && historyFailed ? <p role="alert">댓글 목록을 불러오지 못했습니다.</p>
+          : remote && !historyComments ? <p role="status">댓글을 불러오는 중입니다.</p>
+          : myComments.length ? <ul className="entry-list">{myComments.map((comment) => <li key={comment.id}>
           <a className="text-link" href={`#/artwork/${comment.workId}`}>{state.works.find((work) => work.id === comment.workId)?.title ?? '삭제된 작품'}</a>
-          <p>{comment.text}</p>
+          <div className="profile-comment">
+            <p>{comment.text}</p>
+            <Button variant="ghost" size="sm" disabled={!!deleting}
+              onClick={() => void deleteMyComment(comment.workId, comment.id)}>삭제</Button>
+          </div>
         </li>)}</ul> : <EmptyMessage>작성한 댓글이 없습니다.</EmptyMessage>}
-      </> : own && tab === 'journal' ? <>
-        <h2>그림 성장 기록</h2>
-        {journal.length ? <ul className="entry-list">{journal.map((entry) => <li key={entry.id}>{entry.text}</li>)}</ul> : <EmptyMessage>첫 작업 기록을 남겨보세요.</EmptyMessage>}
-        <TextForm label="오늘의 연습과 발견을 기록해 보세요" submit="기록 추가" onSubmit={(text) => update(mockApi.addEntry('journal', id, id, text))} />
       </> : own && tab === 'trades' ? <>
         <h2>거래 내역</h2>
         {history.length ? <ul className="entry-list">{history.map((item) => <li key={item.id}>
           <a href={`#/artwork/${item.workId}`} className="text-link">{state.works.find((work) => work.id === item.workId)?.title}</a>
           <p>{item.type} · <strong className="type-price">{won(item.price)}</strong> · {koreanTime(item.date)}</p>
         </li>)}</ul> : <EmptyMessage>구매 요청과 입찰 내역이 여기에 표시됩니다.</EmptyMessage>}
-      </> : <>
-        <div className="actions"><h2>{own ? '내 작품' : '작품'}</h2>{own && <a href="#/compose" className="text-link">작품 등록 ＋</a>}</div>
-        <WorkGrid works={works} state={state} update={update} toggleLike={toggleLike} />
-      </>}
-    </section>
-  </DetailLayout>
+      </> :
+        <ProfileGallery works={works} state={state} toggleLike={toggleLike} empty="아직 등록된 작품이 없습니다." />
+      }
+      </section>
+    </div>
+  </main>
 }

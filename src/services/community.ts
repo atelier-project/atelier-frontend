@@ -22,7 +22,7 @@ export async function communityRequest<T>(path: string, method = 'GET', body?: o
 
 function mergeMembers(state: MockState, authors: Author[]) {
   const members = new Map<string, Member>()
-  for (const author of authors) members.set(author.id, { ...author, bio: '' })
+  for (const author of authors) members.set(author.id, { bio: '', ...members.get(author.id), ...author })
   for (const member of state.members) if (!members.has(member.id)) members.set(member.id, member)
   return [...members.values()]
 }

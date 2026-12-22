@@ -136,7 +136,7 @@
 .community-detail-author > div { min-width: 0; }
 .community-detail-author > div > a, .community-detail-comment-author { font-weight: 700; }
 .community-detail-author p { margin-top: 3px; color: light-dark(#7a746f, #c3c3c8); font-size: .8125rem; }
-.community-detail-author > button { margin-left: auto; }
+.post-owner-actions { display: flex; margin-left: auto; flex-shrink: 0; }
 .community-detail-body { padding: 30px 24px 34px; }
 .community-detail-kicker { margin-bottom: 11px; color: var(--selection-ink); font-size: .75rem; font-weight: 700; }
 .community-detail-body h1 { margin: 0; font: 700 clamp(1.4rem, 2vw, 1.85rem)/1.35 var(--font-sans); overflow-wrap: anywhere; }
@@ -148,6 +148,7 @@
 .community-detail-comments { padding: 26px 24px 28px; }
 .community-detail-comments h2 { font-size: 1rem; font-weight: 700; }
 .community-detail-comments h2 span { color: var(--selection-ink); }
+.community-detail-comment-list form textarea { margin-block: 6px; }
 .comment-window {
   position: relative;
   height: clamp(260px, 46svh, 370px);
@@ -228,7 +229,7 @@
 .community-detail-comment-avatar { width: 32px; height: 32px; font-size: .75rem; }
 .community-detail-comment-list li > div { min-width: 0; flex: 1; }
 .community-detail-comment-list li > div p { margin-top: 4px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
-.community-detail-comment-list .comment-delete { padding-inline: 0; color: light-dark(#756e69, #c3c3c8); }
+.comment-owner-actions { display: flex; margin: 3px 0 0 -6px; color: light-dark(#756e69, #c3c3c8); }
 .community-detail-comment-list .comment-like {
   align-self: center;
   flex-direction: column;

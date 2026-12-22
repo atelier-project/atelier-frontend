@@ -9,7 +9,16 @@ interface Entry {
   likedBy?: string[]
 }
 
+export interface ProfileDetails {
+  headline: string
+  about: string
+  medium: string
+  region: string
+  sns: string
+}
+
 export interface MockState {
+  profiles?: Record<string, ProfileDetails>
   studioCounts?: Record<string, number>
   galleries?: Record<string, string[]>
   authVersion: number
