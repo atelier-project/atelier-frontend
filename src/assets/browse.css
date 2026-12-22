@@ -13,14 +13,14 @@
   gap: 10px;
   width: min(100%, 620px);
   padding: 4px 10px 4px 16px;
-  border: 1px solid #d7d0c5;
+  border: 1px solid light-dark(#d7d0c5, #46464c);
   border-radius: 12px;
-  background: #fff;
+  background: light-dark(#fff, #242529);
 }
-.browse-search > svg { flex: none; color: #595959; }
+.browse-search > svg { flex: none; color: light-dark(#595959, #c3c3c8); }
 .browse-search input { height: 40px; min-width: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
 .browse-search input::-webkit-search-cancel-button { appearance: none; }
-.browse-toolbar { flex-wrap: wrap; min-height: 56px; padding-block: 10px; border-bottom: 1px solid var(--border); color: #595959; font: 500 var(--type-button) var(--font-sans); }
+.browse-toolbar { flex-wrap: wrap; min-height: 56px; padding-block: 10px; border-bottom: 1px solid var(--border); color: light-dark(#595959, #c3c3c8); font: 500 var(--type-button) var(--font-sans); }
 .browse-toolbar-start, .browse-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .browse-toolbar-start { gap: 12px; }
 .browse-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 24px clamp(12px, 1.5vw, 24px); }
@@ -45,10 +45,10 @@
 .market-card-like .paint-heart { width: 19px; height: 19px; }
 .market-card-summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px; margin-block-start: 8px; }
 .market-card-counts, .market-card-counts > span { display: inline-flex; align-items: center; }
-.market-card-counts { gap: 8px; margin-inline-start: auto; color: #595959; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.market-card-counts { gap: 8px; margin-inline-start: auto; color: light-dark(#595959, #c3c3c8); font-size: .8125rem; font-variant-numeric: tabular-nums; }
 .market-card-counts > span { gap: 3px; }
 .market-card-price strong { font-size: 1.125rem; font-weight: 750; }
-.market-card-price span, .market-card-meta { color: #595959; font-size: .8125rem; }
+.market-card-price span, .market-card-meta { color: light-dark(#595959, #c3c3c8); font-size: .8125rem; }
 .market-card h2 a { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .market-card h2 a:hover { text-decoration: underline; }
 .market-card-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-block-start: 5px; }
@@ -58,4 +58,4 @@
 .studio-browse-card img { width: 100%; height: 100%; object-fit: cover; }
 .studio-browse-card h2 { font-weight: 700; }
 .studio-browse-card a:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
-.studio-browse-card p { color: #595959; font-size: .875rem; }
+.studio-browse-card p { color: light-dark(#595959, #c3c3c8); font-size: .875rem; }

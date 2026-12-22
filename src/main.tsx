@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import '@/assets/index.css'
 import '@/assets/layout.css'
+import '@/assets/market.css'
+import '@/assets/preferences.css'
 
 const rootElement = document.getElementById('root')
 

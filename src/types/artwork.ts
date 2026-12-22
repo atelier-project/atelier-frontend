@@ -4,6 +4,7 @@ export interface Artwork {
   id: string
   authorId: string
   remote?: boolean
+  marketSeed?: boolean
   genre?: string
   imageIds?: string[]
   comments?: number
@@ -15,6 +16,13 @@ export interface Artwork {
   views: number
   price: number
   endsAt?: string
+  startingPrice?: number
+  buyNow?: number
+  closed?: boolean
+  condition?: string
+  delivery?: string
+  location?: string
+  dimensions?: string
   createdAt?: string
   updatedAt?: string
 }

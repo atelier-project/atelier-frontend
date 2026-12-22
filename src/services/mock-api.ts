@@ -1,4 +1,4 @@
-import { art, initialWorks, members } from './catalog'
+import { art, initialWorks, members, retiredMarketIds } from './catalog'
 import { mockPhotos } from '@/assets/mock-artworks'
 import type { Artwork } from '@/types/artwork'
 import type { MockChange, MockState } from '@/types/mock-state'
@@ -44,7 +44,7 @@ export const mockApi = {
       if (saved) {
         const state = JSON.parse(saved) as MockState
         const knownWorks = new Set(state.works.map((work) => work.id))
-        const works = state.works.map((work) => {
+        const works = state.works.filter(work => !retiredMarketIds.has(work.id) && !work.marketSeed).map((work) => {
           const sample = samplesById.get(work.id)
           const datedWork = !work.createdAt && sample?.createdAt ? { ...work, createdAt: sample.createdAt } : work
           if (!work.images.some(isPreviousArtwork)) return datedWork
@@ -73,7 +73,7 @@ export const mockApi = {
       const local = {
         ...state, userId: null, galleries: undefined, studioCounts: undefined,
         joined: state.studioCounts ? {} : state.joined,
-        works: state.works.filter(work => !work.remote),
+        works: state.works.filter(work => !work.remote && !work.marketSeed),
         members: state.members.filter(member => localOnly(member.id)),
         comments: Object.fromEntries(Object.entries(state.comments).filter(([id]) => localOnly(id))),
         likes: Object.fromEntries(Object.entries(state.likes).filter(([id]) => localOnly(id))),
@@ -113,13 +113,14 @@ export const mockApi = {
       works: editing ? state.works.map((item) => item.id === work.id ? work : item) : [work, ...state.works],
     })
   },
-  recordTrade(work: Artwork, memberId: string, price: number): MockChange {
+  recordTrade(work: Artwork, memberId: string, price: number, purchase = false): MockChange {
     const id = crypto.randomUUID()
     const date = new Date().toISOString()
-    const auction = work.type === 'auction'
+    const auction = work.type === 'auction' && !purchase
     return (state) => ({
       ...state,
-      works: auction ? state.works.map((item) => item.id === work.id ? { ...item, price } : item) : state.works,
+      works: state.works.map(item => item.id === work.id && (auction || purchase)
+          ? { ...item, startingPrice: item.startingPrice ?? item.price, price, closed: purchase } : item),
       transactions: [{ id, authorId: memberId, workId: work.id, price, type: auction ? '입찰' : '구매 요청', date }, ...state.transactions],
     })
   },

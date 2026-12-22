@@ -1,53 +1,54 @@
-import { Heart, MessageCircle } from 'lucide-react'
+import { Heart, Eye } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { categories } from '@/services/catalog'
 import { koreanTime, won } from '@/utils/format'
 import { LoadingImage } from '@/components/shared/LoadingImage'
-import { PaintHeart } from '@/components/artwork/PaintHeart'
+import { ArtworkLikeButton } from '@/components/artwork/ArtworkLikeButton'
 import type { Artwork } from '@/types/artwork'
 import type { MockState } from '@/types/mock-state'
 
-export function ArtworkCard({ work, state, onLike, market = false }: { work: Artwork; state: MockState; onLike: () => void; market?: boolean }) {
+export function ArtworkCard({ work, state, onLike, market = false, now = 0 }: { work: Artwork; state: MockState; onLike: () => void; market?: boolean; now?: number }) {
   const likes = state.likes[work.id] ?? []
   const likeCount = work.likes + likes.length
   const liked = state.userId !== null && likes.includes(state.userId)
   const author = state.members.find((member) => member.id === work.authorId)
   const href = `#/artwork/${work.id}`
   const likeButton = (
-    <Button variant="ghost" size="sm" className={market ? 'market-card-like' : 'like px-1'} aria-label={`${work.title} 좋아요 ${likeCount}개`} aria-pressed={liked} onClick={onLike}>
-      <PaintHeart liked={liked} />{!market && likeCount}
-    </Button>
+    <ArtworkLikeButton className={market ? 'market-card-like' : 'like px-1'} label={`${work.title} 좋아요 ${likeCount}개`} liked={liked} onClick={onLike}>
+      {!market && likeCount}
+    </ArtworkLikeButton>
   )
 
+  const closed = work.closed || (work.endsAt && Date.parse(work.endsAt) <= now)
   if (market) return (
     <article className="market-card">
       <div className="market-card-cover">
         <a className="art-image" href={href} aria-label={`${work.title} 상세 보기`}>
           <LoadingImage src={work.images[0]} alt="" loading="lazy" />
         </a>
+        {work.endsAt && <span className="market-deadline">{closed ? "경매 종료" : Date.parse(work.endsAt) - now < 86400000 ? "마감 임박" : 'D-' + Math.floor((Date.parse(work.endsAt) - now) / 86400000)}</span>}
         {likeButton}
       </div>
       <div className="market-card-summary">
-        <p className="market-card-price">{work.type === 'auction' && <span>현재 입찰가 </span>}<strong>{won(work.price)}</strong></p>
-        <div className="market-card-counts">
-          <span><MessageCircle size={14} aria-hidden="true" /><span className="sr-only">채팅 </span>0</span>
-          <span><Heart size={14} aria-hidden="true" /><span className="sr-only">좋아요 </span>{likeCount}</span>
-        </div>
+        <p className="market-card-price">{work.type === 'auction' && <span>{closed ? "최종가" : "현재가"} </span>}<strong>{won(work.price)}</strong></p>
       </div>
       <h2><a href={href}>{work.title}</a></h2>
       <div className="market-card-meta">
         {author && <a className="text-link" href={`#/profile/${author.id}`}>{author.name}</a>}
-        {work.endsAt && <span>{koreanTime(work.endsAt)} 종료</span>}
+        <div className="market-card-counts">
+          <span><Eye size={14} aria-hidden="true" /><span className="sr-only">{"조회"} </span>{work.views}</span>
+          <span><Heart size={14} aria-hidden="true" /><span className="sr-only">{"좋아요"} </span>{likeCount}</span>
+        </div>
       </div>
+      {work.endsAt && <p className="market-card-meta">{koreanTime(work.endsAt)} {"종료"}</p>}
     </article>
   )
 
   return (
     <Card className="art-card overflow-hidden rounded-md py-0 gap-0">
       <a className="art-image" href={`#/artwork/${work.id}`}>
-        {work.images.length ? <LoadingImage src={work.images[0]} alt={work.title} loading="lazy" /> : <span className="art-card-text-cover"><span>커뮤니티 이야기</span><strong>{work.description}</strong></span>}
+        {work.images.length ? <LoadingImage src={work.images[0]} alt={work.title} loading="lazy" /> : <span className="art-card-text-cover"><span>{"커뮤니티 이야기"}</span><strong>{work.description}</strong></span>}
         <Badge variant="secondary" className="work-type">{categories[work.type]}</Badge>
       </a>
       <CardContent className="art-copy">
@@ -57,12 +58,12 @@ export function ArtworkCard({ work, state, onLike, market = false }: { work: Art
           {likeButton}
           <span>
             {work.type === 'community' ? `조회 ${work.views}` : <>
-              {work.type === 'auction' && '현재 입찰가 '}
+              {work.type === 'auction' && (closed ? "최종가 " : "현재가 ")}
               <strong className="type-price">{won(work.price)}</strong>
             </>}
           </span>
         </div>
-        {work.endsAt && <p className="muted">{koreanTime(work.endsAt)} 종료</p>}
+        {work.endsAt && <p className="muted">{koreanTime(work.endsAt)} {"종료"}</p>}
       </CardContent>
     </Card>
   )

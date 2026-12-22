@@ -107,3 +107,37 @@ export function galleryCover(state: MockState, id: string, fallback: string) {
   const first = state.galleries?.[id]?.[0]
   return state.works.find(work => work.id === first)?.images[0] ?? fallback
 }
+
+type MarketEntry = {
+  post: Post
+  listing: { kind: 'sale' | 'auction'; price: number; endsAt: string | null; buyNow: number | null }
+}
+
+export async function loadMarket(signal: AbortSignal): Promise<MockChange> {
+  const entries: MarketEntry[] = []
+  for (let page = 0; ; page++) {
+    const batch = await communityRequest<MarketEntry[]>('/market/listings?page=' + page, 'GET', undefined, signal)
+    entries.push(...batch)
+    if (batch.length < 100) break
+  }
+  return state => {
+    const listings = entries.map(({ post, listing }): Artwork => {
+      const id = 'market-' + post.id
+      const recent = state.transactions.find(item => item.workId === id)
+      const cached = state.works.find(work => work.id === id)
+      return {
+        ...post, id, marketSeed: true, type: listing.kind,
+        startingPrice: listing.kind === 'auction' ? listing.price : undefined,
+        price: cached?.price ?? (listing.kind === 'auction' ? recent?.price : undefined) ?? listing.price,
+        closed: cached?.closed ?? (listing.kind === 'auction' && recent?.type === '구매 요청'),
+        endsAt: listing.endsAt ? listing.endsAt + '+09:00' : undefined,
+        buyNow: listing.buyNow ?? undefined,
+      }
+    })
+    return {
+      ...state,
+      works: [...state.works.filter(work => !work.marketSeed), ...listings],
+      members: mergeMembers(state, entries.map(({ post }) => post.author)),
+    }
+  }
+}
