@@ -7,7 +7,6 @@ import { PostGallery } from '@/components/artwork/PostGallery'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { Button } from '@/components/ui/button'
 import { BrowseHeader } from '@/components/shared/BrowseHeader'
-import { members as sampleMembers } from '@/services/catalog'
 import type { Artwork } from '@/types/artwork'
 import type { MockState } from '@/types/mock-state'
 
@@ -15,7 +14,7 @@ const pageSize = 24
 type PostSort = 'latest' | 'likes' | 'views'
 
 const sortLabels: Record<PostSort, string> = { latest: '최신순', likes: '좋아요순', views: '조회수순' }
-const sampleAvatars = new Map(sampleMembers.map((member) => [member.id, member.avatarUrl]))
+
 export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly: boolean; state: MockState; toggleLike: (work: Artwork) => void }) {
   const [sort, setSort] = useState<PostSort>(popularOnly ? 'likes' : 'latest')
   const [query, setQuery] = useState('')
@@ -27,7 +26,7 @@ export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly
   const searchTerms = query.normalize('NFC').trim().toLowerCase().split(/\s+/).filter(Boolean)
   const works = state.works.filter((work) => {
     if (work.type !== 'community' || (multiplePhotos && work.images.length < 2) || (popularOnly && !likeCount(work))) return false
-    const searchText = [work.title, work.description, members.get(work.authorId)?.name].join(' ').normalize('NFC').toLowerCase()
+    const searchText = [work.title, work.genre, work.description, members.get(work.authorId)?.name].join(' ').normalize('NFC').toLowerCase()
     return searchTerms.every((term) => searchText.includes(term))
   }).sort((first, second) => {
     const latestFirst = (second.createdAt ?? '').localeCompare(first.createdAt ?? '')
@@ -101,7 +100,7 @@ export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly
         <div className="browse-grid">
           {works.slice(0, limit).map((work) => {
             const author = members.get(work.authorId)
-            const avatarUrl = author?.avatarUrl ?? sampleAvatars.get(work.authorId)
+            const avatarUrl = author?.avatarUrl
             const liked = state.userId !== null && (state.likes[work.id] ?? []).includes(state.userId)
             const href = `#/artwork/${work.id}`
             return (

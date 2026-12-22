@@ -1,3 +1,4 @@
+import { galleryCover } from '@/services/community'
 import { CommunitySidebar } from '@/components/shared/CommunitySidebar'
 import { useState } from 'react'
 import { BrowseHeader } from '@/components/shared/BrowseHeader'
@@ -37,11 +38,11 @@ export function Studios({ state }: { state: MockState }) {
           {results.map((studio) => (
             <article key={studio.id} className="studio-browse-card">
               <a href={`#/studio/${studio.id}`}>
-                <LoadingImage src={studio.image} alt="" loading="lazy" />
+                <LoadingImage src={galleryCover(state, studio.id, studio.image)} alt="" loading="lazy" />
                 <h2>{studio.name}</h2>
               </a>
               <p>{studio.meeting}</p>
-              <p>멤버 {studio.members + (state.joined[studio.id]?.length ?? 0)}명</p>
+              <p>멤버 {(state.studioCounts?.[studio.id] ?? studio.members) + (state.joined[studio.id]?.length ?? 0)}명</p>
             </article>
           ))}
         </div>

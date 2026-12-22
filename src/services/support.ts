@@ -10,7 +10,7 @@ export type Notice = NoticeSummary & {
 export type NoticePage = { content: NoticeSummary[]; totalPages: number; totalElements?: number }
 export type Faq = { id: string | number; title: string; content: string }
 
-const apiBase = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, '')
+import { apiBase } from './api-base'
 export const noticePageSize = 10
 
 const sampleNotices: Notice[] = [

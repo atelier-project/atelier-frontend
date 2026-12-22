@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { storeArtworkImages } from '@/services/artwork-images'
+import { apiBase } from '@/services/api-base'
+import { loadDetail, savePost } from '@/services/community'
 import { mockApi } from '@/services/mock-api'
 import type { Artwork } from '@/types/artwork'
 import type { ScreenProps } from '@/types/screen'
@@ -88,6 +90,12 @@ export function PostCompose({ work, state, update }: Pick<ScreenProps, 'state' |
     setSaving(true)
     setError('')
     try {
+      if (apiBase && (!work || work.remote)) {
+        const savedId = await savePost(work, trimmedTitle, description.trim(), photos)
+        update(await loadDetail(savedId))
+        if (active.current) location.hash = '/artwork/' + savedId
+        return
+      }
       const newSources = await storeArtworkImages(photos.flatMap((photo) => photo.file ? [photo.file] : []))
       if (!active.current) return
       let nextSource = 0
@@ -101,7 +109,7 @@ export function PostCompose({ work, state, update }: Pick<ScreenProps, 'state' |
       }, Boolean(work)))
       location.hash = `/artwork/${id}`
     } catch {
-      if (active.current) setError('사진을 브라우저에 저장하지 못했어요. 저장 공간을 확인한 뒤 다시 시도해 주세요.')
+      if (active.current) setError('게시글 저장 결과를 확인할 수 없어요. 새로고침 후 확인해 주세요.')
     } finally {
       saveInProgress.current = false
       if (active.current) setSaving(false)

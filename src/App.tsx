@@ -7,6 +7,8 @@ import { PagePaint } from '@/components/shared/PagePaint'
 import { usePaint } from '@/components/ui/usePaint'
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@/components/ui/navigation-menu'
 import type { Artwork } from '@/types/artwork'
+import { apiBase } from '@/services/api-base'
+import { communityRequest, loadCommunity, loadGalleries } from '@/services/community'
 import { mockApi } from '@/services/mock-api'
 import { authApi, AuthApiError } from '@/services/auth'
 import type { MockChange } from '@/types/mock-state'
@@ -109,6 +111,22 @@ export function App() {
     else setLogoutPending(false)
   }, [logoutPending, page, user])
 
+  useEffect(() => {
+    if (!apiBase || sessionChecking) return
+    const controller = new AbortController()
+    loadGalleries(controller.signal).then(change => {
+      if (!controller.signal.aborted) setState(change)
+    }).catch(() => {
+      if (!controller.signal.aborted) setAuthError('갤러리 작품을 불러오지 못했습니다.')
+    })
+    loadCommunity(controller.signal).then(change => {
+      if (!controller.signal.aborted) setState(change)
+    }).catch(() => {
+      if (!controller.signal.aborted) setAuthError('커뮤니티 서버에 연결하지 못해 저장된 예시를 표시합니다.')
+    })
+    return () => controller.abort()
+  }, [sessionChecking, state.userId])
+
   const update = useCallback((change: MockChange) => setState(change), [])
   const onAuthenticated = useCallback((member: Member) => {
     setState((current) => ({
@@ -134,6 +152,13 @@ export function App() {
     const userId = state.userId
     if (!userId) {
       location.hash = authHref('login')
+      return
+    }
+    if (work.remote) {
+      const liked = state.likes[work.id]?.includes(userId)
+      void communityRequest('/posts/' + work.id + '/like', liked ? 'DELETE' : 'PUT')
+        .then(() => update(current => ({ ...current, likes: { ...current.likes, [work.id]: liked ? [] : [userId] } })))
+        .catch(() => setAuthError('좋아요 변경을 저장하지 못했습니다.'))
       return
     }
     update(mockApi.toggleLike(work.id, userId))
@@ -163,8 +188,8 @@ export function App() {
     case 'studios': screen = <Studios state={state} />; break
     case 'login': screen = <LoginScreen query={query} userId={state.userId} onAuthenticated={onAuthenticated} />; break
     case 'signup': screen = <SignupScreen query={query} />; break
-    case 'profile': screen = <Profile id={id} onLogout={logout} {...props} />; break
-    case 'me': screen = user ? <Profile id={user.id} tab={id} onLogout={logout} {...props} /> : null; break
+    case 'profile': screen = <Profile key={route} id={id} onLogout={logout} {...props} />; break
+    case 'me': screen = user ? <Profile key={route} id={user.id} tab={id} onLogout={logout} {...props} /> : null; break
     case 'notice': {
       const pageNumber = Number(subpage)
       screen = id && id !== 'page'

@@ -1,3 +1,4 @@
+import { apiBase } from './api-base'
 import type { Member } from '@/types/artwork'
 
 export type VerificationChannel = 'phone' | 'email'
@@ -21,7 +22,7 @@ export class AuthApiError extends Error {
   }
 }
 
-const baseUrl = import.meta.env.VITE_AUTH_API_BASE_URL?.trim().replace(/\/$/, '')
+const baseUrl = import.meta.env.VITE_AUTH_API_BASE_URL?.trim().replace(/\/$/, '') ?? apiBase
 const demoEnabled = import.meta.env.DEV || !baseUrl
 const demoSessionKey = 'atelier-demo-session'
 const demoMember: Member = { id: 'ssafy', name: 'SSAFY', bio: 'Atelier 개발용 계정입니다.' }
@@ -80,6 +81,11 @@ export const authApi = {
   async login(identifier: string, password: string) {
     if (demoEnabled && identifier === demoMember.id) {
       if (password !== 'ssafy') throw new AuthApiError('입력한 정보를 확인해 주세요.', 401)
+      if (baseUrl) {
+        const guest = await request<Member>('/demo/session')
+        setDemoSession(true)
+        return guest
+      }
       setDemoSession(true)
       return demoMember
     }
@@ -89,7 +95,11 @@ export const authApi = {
     return result.member
   },
   async me() {
-    if (hasDemoSession()) return demoMember
+    if (hasDemoSession()) {
+      if (!baseUrl) return demoMember
+      try { return await request<Member>('/demo/session', undefined, 'GET') }
+      catch { setDemoSession(false) }
+    }
     const result = await request<{ member: Member }>(paths.me, undefined, 'GET')
     if (!result?.member?.id || !result.member.name) throw new AuthApiError('회원 응답에 회원 정보가 없습니다.')
     return result.member
@@ -97,7 +107,7 @@ export const authApi = {
   logout: () => {
     if (hasDemoSession()) {
       setDemoSession(false)
-      return Promise.resolve()
+      return baseUrl ? request<void>('/demo/session', undefined, 'DELETE') : Promise.resolve()
     }
     return request<void>(paths.logout)
   },

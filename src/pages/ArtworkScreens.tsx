@@ -12,6 +12,7 @@ import type { FormEvent } from 'react'
 import { categories } from '@/services/catalog'
 import { koreanTime, won } from '@/utils/format'
 import type { Artwork } from '@/types/artwork'
+import { communityRequest, loadDetail } from '@/services/community'
 import { mockApi } from '@/services/mock-api'
 import type { ScreenProps } from '@/types/screen'
 import { DetailLayout } from '@/components/shared/DetailLayout'
@@ -35,10 +36,34 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
   const ended = work.endsAt !== undefined && Date.parse(work.endsAt) <= Date.now()
 
   useEffect(() => {
+    if (work.remote) {
+      const controller = new AbortController()
+      loadDetail(work.id, controller.signal).then(change => {
+        if (!controller.signal.aborted) update(change)
+      }).catch(() => { if (!controller.signal.aborted) setNote('게시글을 새로 불러오지 못했습니다.') })
+      return () => controller.abort()
+    }
     if (counted.current) return
     counted.current = true
     update(community ? mockApi.viewCommunityPost(work.id) : mockApi.viewWork(work.id))
-  }, [community, update, work.id])
+  }, [community, update, work.id, work.remote, userId])
+
+  async function saveComment(text?: string, commentId?: string) {
+    if (!userId) return
+    if (!work.remote) {
+      update(commentId ? mockApi.deleteComment(work.id, commentId, userId)
+        : mockApi.addEntry('comments', work.id, userId, text!))
+    } else {
+      try {
+        const path = '/posts/' + work.id + '/comments'
+        if (commentId) await communityRequest(path + '/' + commentId, 'DELETE')
+        else await communityRequest(path, 'POST', { content: text })
+        update(await loadDetail(work.id))
+        setNote('')
+      } catch { setNote('댓글 변경을 확인할 수 없습니다. 새로고침해 주세요.'); return }
+    }
+    if (!commentId) setCommentText('')
+  }
 
   function trade(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -76,7 +101,8 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
           {userId === work.authorId && <Button asChild variant="ghost" size="sm"><a href={`#/compose/${work.id}`}>수정</a></Button>}
         </header>
         <div className="community-detail-body">
-          <p className="community-detail-kicker">커뮤니티</p>
+          <p className="community-detail-kicker">{work.genre ?? '커뮤니티'}</p>
+          {note && <p role="alert">{note}</p>}
           <h1>{work.title}</h1>
           {work.description && <p className="post-detail-content">{work.description}</p>}
         </div>
@@ -93,16 +119,15 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
               <a className="community-detail-avatar community-detail-comment-avatar" href={`#/profile/${comment.authorId}`} aria-label={`${member?.name ?? '작성자'} 프로필`}>
                 {member?.avatarUrl ? <img src={member.avatarUrl} alt="" /> : member?.name.slice(0, 1) ?? '?'}
               </a>
-              <div><a className="community-detail-comment-author" href={`#/profile/${comment.authorId}`}>{member?.name ?? '알 수 없는 작성자'}</a><p>{comment.text}</p></div>
-              {comment.authorId === userId && <Button variant="ghost" size="sm" onClick={() => update(mockApi.deleteComment(work.id, comment.id, userId))}>삭제</Button>}
+              <div><a className="community-detail-comment-author" href={`#/profile/${comment.authorId}`}>{member?.name ?? '알 수 없는 작성자'}</a><p>{comment.text}</p>{Boolean(comment.likes) && <small>좋아요 {comment.likes}</small>}</div>
+              {comment.authorId === userId && <Button variant="ghost" size="sm" onClick={() => void saveComment(undefined, comment.id)}>삭제</Button>}
             </li>
           })}</ul> : <p className="community-detail-empty">첫 댓글로 이야기를 시작해 보세요.</p>}
           {userId ? <form className="community-detail-comment-form" onSubmit={(event) => {
             event.preventDefault()
             const text = commentText.trim()
             if (!text || text.length > 1000) return
-            update(mockApi.addEntry('comments', work.id, userId, text))
-            setCommentText('')
+            void saveComment(text)
           }}>
             <Label htmlFor="post-comment-input" className="sr-only">댓글 내용</Label>
             <Textarea id="post-comment-input" value={commentText} onChange={(event) => setCommentText(event.target.value)} maxLength={1000} rows={3} placeholder="작품과 이야기에 대한 생각을 남겨 보세요" />

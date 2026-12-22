@@ -1,3 +1,4 @@
+import { galleryCover } from '@/services/community'
 import { Button } from "@/components/ui/button"
 import { Award, ChevronRight, MapPin, MessageCircle, MessagesSquare, Paintbrush, Users } from "lucide-react"
 import { PaintHeart } from '@/components/artwork/PaintHeart'
@@ -65,9 +66,9 @@ function StudioHighlights({ state }: { state: MockState }) {
       <div className="studio-strip">
         {studios.map((studio) => (
           <a key={studio.id} className="studio-preview" href={'#/studio/' + studio.id}>
-            <div className="studio-preview-image"><LoadingImage src={studio.image} alt="" loading="lazy" /></div>
+            <div className="studio-preview-image"><LoadingImage src={galleryCover(state, studio.id, studio.image)} alt="" loading="lazy" /></div>
             <div className="studio-preview-copy">
-              <span><MapPin size={13} aria-hidden="true" /> {studio.region} · 멤버 {studio.members + (state.joined[studio.id]?.length ?? 0)}명</span>
+              <span><MapPin size={13} aria-hidden="true" /> {studio.region} · 멤버 {(state.studioCounts?.[studio.id] ?? studio.members) + (state.joined[studio.id]?.length ?? 0)}명</span>
               <h3>{studio.name}</h3>
               <p>{studio.description}</p>
             </div>
@@ -118,7 +119,7 @@ function FeaturedArtists({ state }: { state: MockState }) {
               {previewWorks.map((work) => <LoadingImage key={work.id} src={work.images[0]} alt="" loading="lazy" />)}
             </div>
             <div className="artist-preview-info">
-              <span className="artist-avatar" aria-hidden="true">{member.name.slice(0, 1)}</span>
+              <span className="artist-avatar" aria-hidden="true">{member.avatarUrl ? <img src={member.avatarUrl} alt="" className="size-full rounded-full object-cover" /> : member.name.slice(0, 1)}</span>
               <div>
                 <h3>{member.name}</h3>
                 <span>등록 작품 {workCount}점</span>
@@ -136,7 +137,7 @@ function FeedPost({ work, state, onLike }: { work: Artwork; state: MockState; on
   const author = state.members.find((member) => member.id === work.authorId)
   const likes = state.likes[work.id] ?? []
   const liked = state.userId !== null && likes.includes(state.userId)
-  const comments = state.comments[work.id]?.length ?? 0
+  const comments = work.comments ?? state.comments[work.id]?.length ?? 0
   const cover = work.images[0]
   const remaining = work.images.length - 1
 

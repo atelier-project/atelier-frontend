@@ -4,9 +4,12 @@ interface Entry {
   id: string
   authorId: string
   text: string
+  likes?: number
 }
 
 export interface MockState {
+  studioCounts?: Record<string, number>
+  galleries?: Record<string, string[]>
   authVersion: number
   works: Artwork[]
   members: Member[]

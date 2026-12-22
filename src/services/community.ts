@@ -1,0 +1,109 @@
+import type { Artwork, Member } from '@/types/artwork'
+import type { MockChange, MockState } from '@/types/mock-state'
+import { initialWorks, studios, prompts, exhibitions } from './catalog'
+import { apiBase } from './api-base'
+
+type Author = Pick<Member, 'id' | 'name' | 'avatarUrl'>
+type Post = Artwork & { author: Author; liked: boolean; comments: number }
+type Reply = { id: string; authorId: string; author: Author; text: string; likes: number }
+type Page = { content: Post[]; hasNext: boolean }
+const samples = new Set(initialWorks.filter(work => work.type === 'community').map(work => work.id))
+
+export async function communityRequest<T>(path: string, method = 'GET', body?: object, signal?: AbortSignal): Promise<T> {
+  const form = body instanceof FormData
+  const res = await fetch(apiBase + path, {
+    method, credentials: 'include', signal,
+    headers: body && !form ? { 'Content-Type': 'application/json' } : undefined,
+    body: form ? body : body ? JSON.stringify(body) : undefined,
+  })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.status === 204 ? undefined as T : res.json()
+}
+
+function mergeMembers(state: MockState, authors: Author[]) {
+  const members = new Map<string, Member>()
+  for (const author of authors) members.set(author.id, { ...author, bio: '' })
+  for (const member of state.members) if (!members.has(member.id)) members.set(member.id, member)
+  return [...members.values()]
+}
+
+function asWork(post: Post, user: string | null): Artwork {
+  // Existing cards add the current viewer's like separately.
+  return { ...post, remote: true, likes: post.likes - Number(Boolean(user && post.liked)) }
+}
+
+export async function loadCommunity(signal: AbortSignal): Promise<MockChange> {
+  const posts: Post[] = []
+  for (let page = 0; ; page++) {
+    const result = await communityRequest<Page>('/posts?format=screen&size=100&page=' + page, 'GET', undefined, signal)
+    posts.push(...result.content)
+    if (!result.hasNext) break
+  }
+  return state => {
+    const likes = { ...state.likes }
+    for (const post of posts) likes[post.id] = state.userId && post.liked ? [state.userId] : []
+    const local = state.works.filter(work => !work.remote && !samples.has(work.id))
+    return { ...state, likes, works: [...posts.map(p => asWork(p, state.userId)), ...local],
+      members: mergeMembers(state, posts.map(p => p.author)) }
+  }
+}
+
+export async function loadDetail(id: string, signal?: AbortSignal): Promise<MockChange> {
+  const post = await communityRequest<Post>('/posts/' + id + '?format=screen', 'GET', undefined, signal)
+  const replies: Reply[] = []
+  for (let page = 0; replies.length < post.comments; page++) {
+    const batch = await communityRequest<Reply[]>('/posts/' + id + '/comments?format=screen&page=' + page, 'GET', undefined, signal)
+    replies.push(...batch)
+    if (batch.length < 20) break
+  }
+  return state => ({
+    ...state, members: mergeMembers(state, [post.author, ...replies.map(c => c.author)]),
+    works: state.works.some(w => w.id === id)
+      ? state.works.map(w => w.id === id ? asWork(post, state.userId) : w)
+      : [asWork(post, state.userId), ...state.works],
+    likes: { ...state.likes, [id]: state.userId && post.liked ? [state.userId] : [] },
+    comments: { ...state.comments, [id]: replies },
+  })
+}
+
+export async function savePost(work: Artwork | undefined, title: string, description: string,
+  photos: { id: string; file?: File }[]) {
+  const imageIds: number[] = []
+  for (const photo of photos) {
+    if (photo.file) {
+      const data = new FormData()
+      data.append('file', photo.file)
+      imageIds.push((await communityRequest<{ id: number }>('/posts/images', 'POST', data)).id)
+    } else imageIds.push(Number(work?.imageIds?.[Number(photo.id)]))
+  }
+  const result = await communityRequest<{ id: number }>(work ? '/posts/' + work.id : '/posts',
+    work ? 'PUT' : 'POST', { title, description, imageIds })
+  return String(result.id)
+}
+
+export async function loadGalleries(signal: AbortSignal): Promise<MockChange> {
+  const galleries: Record<string, string[]> = {}
+  const submissions: MockState['submissions'] = {}
+  const sections = [
+    ...studios.map(({ id }) => ({ id, path: '/studios/' + id + '/works' })),
+    ...exhibitions.map(({ id }) => ({ id, path: '/exhibitions/' + id + '/works' })),
+    ...prompts.map(({ id }) => ({ id, path: '/contests/' + id + '/entries' })),
+  ]
+  await Promise.all(sections.map(async ({ id, path }) => {
+    const works = await communityRequest<Post[]>(path + '?size=100', 'GET', undefined, signal)
+    if (path.startsWith('/contests/')) {
+      submissions[id] = works.map(work => ({ workId: work.id, authorId: work.authorId }))
+    } else galleries[id] = works.map(work => work.id)
+  }))
+  const rooms = await communityRequest<{ id: string; members: number; joined: boolean }[]>('/studios', 'GET', undefined, signal)
+  return state => ({
+    ...state, galleries, submissions: { ...state.submissions, ...submissions },
+    studioCounts: Object.fromEntries(rooms.map(room => [room.id, room.members - Number(room.joined)])),
+    joined: Object.fromEntries(rooms.map(room => [room.id, room.joined && state.userId ? [state.userId] : []])),
+  })
+}
+
+export function galleryCover(state: MockState, id: string, fallback: string) {
+  const first = state.galleries?.[id]?.[0]
+  return state.works.find(work => work.id === first)?.images[0] ?? fallback
+}

@@ -68,7 +68,19 @@ export const mockApi = {
   },
   save(state: MockState) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ ...state, userId: null }))
+      // Never restore server posts or per-session reactions from browser storage.
+      const localOnly = (id: string) => !/^-?\d+$/.test(id)
+      const local = {
+        ...state, userId: null, galleries: undefined, studioCounts: undefined,
+        joined: state.studioCounts ? {} : state.joined,
+        works: state.works.filter(work => !work.remote),
+        members: state.members.filter(member => localOnly(member.id)),
+        comments: Object.fromEntries(Object.entries(state.comments).filter(([id]) => localOnly(id))),
+        likes: Object.fromEntries(Object.entries(state.likes).filter(([id]) => localOnly(id))),
+        submissions: Object.fromEntries(Object.entries(state.submissions)
+          .map(([key, entries]) => [key, entries.filter(entry => localOnly(entry.workId))])),
+      }
+      localStorage.setItem(storageKey, JSON.stringify(local))
       return true
     } catch {
       return false
