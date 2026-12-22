@@ -8,7 +8,7 @@ import { usePaint } from '@/components/ui/usePaint'
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@/components/ui/navigation-menu'
 import type { Artwork } from '@/types/artwork'
 import { mockApi } from '@/services/mock-api'
-import { authApi } from '@/services/auth'
+import { authApi, AuthApiError } from '@/services/auth'
 import type { MockChange } from '@/types/mock-state'
 import type { Member } from '@/types/artwork'
 import { DetailLayout } from '@/components/shared/DetailLayout'
@@ -90,7 +90,10 @@ export function App() {
         userId: member.id,
         members: [...current.members.filter((item) => item.id !== member.id), member],
       }))
-    }).catch(() => {}).finally(() => { if (active) setSessionChecking(false) })
+    }).catch((error: unknown) => {
+      // 서버 세션이 만료됐으면 브라우저에 남은 로그인 상태도 지운다.
+      if (active && error instanceof AuthApiError && error.status === 401) setState(mockApi.changeSession(null))
+    }).finally(() => { if (active) setSessionChecking(false) })
     return () => { active = false }
   }, [])
 
@@ -117,7 +120,10 @@ export function App() {
   const logout = useCallback(async () => {
     if (authApi.configured) {
       try { await authApi.logout() }
-      catch { setAuthError('로그아웃을 완료하지 못했습니다. 다시 시도해 주세요.'); return }
+      catch (error) {
+        // 401은 서버 세션이 이미 끝난 것이므로 그대로 로그아웃한다.
+        if (!(error instanceof AuthApiError && error.status === 401)) { setAuthError('로그아웃을 완료하지 못했습니다. 다시 시도해 주세요.'); return }
+      }
     }
     setAuthError('')
     setState(mockApi.changeSession(null))
