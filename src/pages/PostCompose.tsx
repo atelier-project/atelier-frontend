@@ -1,3 +1,6 @@
+import { suggestDraft, type AiDraft } from '@/services/ai-draft'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog'
+import { Sparkles } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { ImagePlus, X } from 'lucide-react'
@@ -50,6 +53,10 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
   const [selectedId, setSelectedId] = useState<string>()
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [draft, setDraft] = useState<AiDraft>()
+  const [draftBusy, setDraftBusy] = useState(false)
+  const [draftError, setDraftError] = useState('')
+  const draftRequest = useRef<AbortController | undefined>(undefined)
   const fileInput = useRef<HTMLInputElement>(null)
   const previews = useRef(new Set<string>())
   const saveInProgress = useRef(false)
@@ -70,6 +77,25 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
       urls.clear()
     }
   }, [])
+
+  useEffect(() => () => draftRequest.current?.abort(), [])
+
+  async function generateDraft() {
+    if (!selected || draftRequest.current || saving) return
+    const controller = new AbortController()
+    draftRequest.current = controller
+    setDraftBusy(true)
+    setDraftError('')
+    try {
+      const result = await suggestDraft(kind, selected.source, selected.file, controller.signal)
+      if (!controller.signal.aborted) setDraft(result)
+    } catch (error) {
+      if (!controller.signal.aborted) setDraftError(error instanceof Error ? error.message : 'AI 초안을 만들지 못했어요.')
+    } finally {
+      if (!controller.signal.aborted) setDraftBusy(false)
+      draftRequest.current = undefined
+    }
+  }
 
   function addPhotos(event: ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.currentTarget.files ?? [])
@@ -104,7 +130,7 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const trimmedTitle = title.trim()
-    if (!userId || (work && work.authorId !== userId) || !canSubmit || saveInProgress.current) return
+    if (!userId || (work && work.authorId !== userId) || !canSubmit || draftBusy || saveInProgress.current) return
     const data = new FormData(event.currentTarget)
     const endsAt = Date.parse(end + ':00+09:00')
     if (auction && (!Number.isFinite(endsAt) || endsAt <= Date.now())) {
@@ -163,7 +189,7 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
   return (
     <DetailLayout title={heading} back={listLink} description={market ? "첫 사진이 대표 이미지가 됩니다. 등록한 작품은 이 브라우저에 저장됩니다." : "작품 사진을 올리거나, 함께 나누고 싶은 이야기를 글로 적어 보세요."}>
       <form className="post-compose" onSubmit={(event) => { void submit(event) }}>
-        <fieldset disabled={saving} className="post-compose-grid">
+        <fieldset disabled={saving || draftBusy} className="post-compose-grid">
           <section aria-labelledby="post-photo-heading">
             <div className="post-compose-section-heading">
               <h2 id="post-photo-heading">{"사진"} <span className="muted">{market ? "(필수)" : "(선택)"}</span></h2><span>{photos.length} / {maxPhotos}</span>
@@ -192,6 +218,14 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
           </section>
           <section className="post-compose-fields" aria-labelledby="post-info-heading">
             <div className="post-compose-section-heading"><h2 id="post-info-heading">{market ? "작품 정보" : "게시글"}</h2></div>
+            <div className="stack">
+              <Button type="button" variant="outline" disabled={!selected || draftBusy} onClick={() => void generateDraft()}>
+                <Sparkles /> {draftBusy ? 'AI 초안 만드는 중…' : 'AI 초안 만들기'}
+              </Button>
+              <p className="muted">{selected ? '초안을 만들면 선택한 사진 한 장을 GMS로 보내요.' : '작품 사진을 추가하면 AI 초안을 만들 수 있어요.'}</p>
+              {draftBusy && <p role="status" className="sr-only">AI 초안을 만드는 중입니다.</p>}
+              {draftError && <Alert variant="destructive" role="alert"><AlertDescription>{draftError}</AlertDescription></Alert>}
+            </div>
             <div className="post-compose-field">
               <Label htmlFor="post-title">{"제목"} <span className="muted">{"(필수)"}</span></Label>
               <Input id="post-title" name="title" placeholder={"제목을 입력해 주세요"} required maxLength={maxTitleLength} value={title} onChange={(event) => setTitle(event.target.value)} />
@@ -241,9 +275,28 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
         {error && <Alert variant="destructive" role="alert"><AlertDescription>{error}</AlertDescription></Alert>}
         <div className="post-compose-actions">
           <Button type="button" variant="outline" size="lg" disabled={saving} onClick={() => { location.hash = work ? `/artwork/${work.id}` : listLink.href }}>{"취소"}</Button>
-          <Button type="submit" size="lg" disabled={saving || !canSubmit}>{saving ? "저장 중…" : heading}</Button>
+          <Button type="submit" size="lg" disabled={saving || draftBusy || !canSubmit}>{saving ? "저장 중…" : heading}</Button>
         </div>
       </form>
+      <Dialog open={Boolean(draft)} onOpenChange={open => { if (!open) setDraft(undefined) }}>
+        <DialogContent>
+          <DialogTitle>AI 초안</DialogTitle>
+          <DialogDescription>사진을 바탕으로 만든 초안이에요. 적용한 뒤 내용을 확인하고 수정할 수 있어요.</DialogDescription>
+          {draft && <div className="max-h-[45dvh] overflow-y-auto whitespace-pre-wrap">
+            <strong>{draft.title}</strong>
+            <p className="mt-2">{draft.description}</p>
+          </div>}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setDraft(undefined)}>닫기</Button>
+            <Button type="button" onClick={() => {
+              if (!draft) return
+              setTitle(draft.title)
+              setDescription(draft.description)
+              setDraft(undefined)
+            }}>{title || description ? '제목과 본문 교체' : '초안 적용'}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DetailLayout>
   )
 }
