@@ -91,7 +91,6 @@ export function LoginScreen({ query, userId, onAuthenticated }: {
       <FormError message={error} />
       <Button size="lg" disabled={pending}>{pending ? '로그인 중…' : '로그인'} <ArrowRight size={17} aria-hidden="true" /></Button>
     </form>
-    <a className="auth-subtle-link" href={authHref('reset-password', returnTo)}>비밀번호를 잊으셨나요?</a>
     <div className="auth-divider"><span>처음 오셨나요?</span></div>
     <Button asChild variant="outline" size="lg" className="auth-secondary-button"><a href={authHref('signup', returnTo)}>회원가입</a></Button>
   </AuthShell>
@@ -230,50 +229,5 @@ export function SignupScreen({ query }: { query: string }) {
       <Button size="lg" disabled={pending}>{pending ? '가입 처리 중…' : '회원가입'}</Button>
     </form>
     <p className="auth-switch">이미 계정이 있나요? <a href={authHref('login', returnTo)}>로그인</a></p>
-  </AuthShell>
-}
-
-export function ResetPasswordScreen({ query }: { query: string }) {
-  const params = new URLSearchParams(query)
-  const token = params.get('token')
-  const returnTo = authReturnTo(query)
-  const [error, setError] = useState('')
-  const [success, setSuccess] = useState(false)
-  const [pending, setPending] = useState(false)
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const data = new FormData(event.currentTarget)
-    const email = String(data.get('email') ?? '').trim().toLowerCase()
-    const password = String(data.get('password') ?? '')
-    if (!token && !validEmail(email)) { setError('등록한 이메일 주소를 입력해 주세요.'); return }
-    if (token && !validPassword(password)) { setError('비밀번호는 영문과 숫자를 포함한 8~64자로 입력해 주세요.'); return }
-    if (token && password !== data.get('passwordConfirmation')) { setError('비밀번호 확인이 일치하지 않습니다.'); return }
-    setPending(true)
-    setError('')
-    try {
-      if (token) await authApi.confirmPasswordReset(token, password)
-      else await authApi.requestPasswordReset(email)
-      setSuccess(true)
-    } catch (error) { setError(errorMessage(error)) }
-    finally { setPending(false) }
-  }
-
-  return <AuthShell>
-    <div className="auth-form-heading">
-      <p className="auth-eyebrow">계정 찾기</p>
-      <h1>{token ? '새 비밀번호 설정' : '비밀번호 재설정'}</h1>
-      <p>{token ? '새 비밀번호를 입력해 주세요.' : '가입한 이메일로 30분 동안 유효한 1회용 재설정 링크를 보내드립니다.'}</p>
-    </div>
-    {success ? <div className="auth-success" role="status"><p>{token ? '비밀번호가 변경되었습니다. 다시 로그인해 주세요.' : '재설정 링크를 보냈습니다. 이메일을 확인해 주세요.'}</p><Button asChild variant="outline"><a href={authHref('login', returnTo)}>로그인으로 돌아가기</a></Button></div> :
-      <form className="auth-form" onSubmit={(event) => { void submit(event) }}>
-        {token ? <>
-          <Label>새 비밀번호<Input name="password" type="password" autoComplete="new-password" required minLength={8} maxLength={64} placeholder="영문·숫자 포함 8~64자" /></Label>
-          <Label>새 비밀번호 확인<Input name="passwordConfirmation" type="password" autoComplete="new-password" required /></Label>
-        </> : <Label>등록한 이메일<Input name="email" type="email" autoComplete="email" required placeholder="name@example.com" /></Label>}
-        <FormError message={error} />
-        <Button size="lg" disabled={pending}>{pending ? '처리 중…' : token ? '비밀번호 변경' : '재설정 링크 보내기'}</Button>
-      </form>}
-    {!success && <a className="auth-subtle-link" href={authHref('login', returnTo)}>로그인으로 돌아가기</a>}
   </AuthShell>
 }

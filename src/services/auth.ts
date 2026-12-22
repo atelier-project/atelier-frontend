@@ -47,8 +47,6 @@ const paths = {
   nicknameAvailability: (nickname: string) => `/nicknames/${encodeURIComponent(nickname)}/availability`,
   verification: (channel: VerificationChannel) => `/verifications/${channel}`,
   verify: (channel: VerificationChannel) => `/verifications/${channel}/verify`,
-  resetRequest: '/password-resets',
-  resetConfirm: '/password-resets/confirm',
 }
 
 async function request<T>(path: string, body?: object, method = 'POST'): Promise<T> {
@@ -111,6 +109,4 @@ export const authApi = {
   },
   sendVerification: (channel: VerificationChannel, value: string) => request<void>(paths.verification(channel), { value }),
   verify: (channel: VerificationChannel, value: string, code: string) => request<void>(paths.verify(channel), { value, code }),
-  requestPasswordReset: (email: string) => request<void>(paths.resetRequest, { email }),
-  confirmPasswordReset: (token: string, password: string) => request<void>(paths.resetConfirm, { token, password }),
 }

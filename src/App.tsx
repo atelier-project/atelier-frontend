@@ -24,7 +24,6 @@ const ArtworkDetail = lazy(() => import('@/pages/ArtworkScreens').then((module) 
 const TradeCompose = lazy(() => import('@/pages/ArtworkScreens').then((module) => ({ default: module.TradeCompose })))
 const LoginScreen = lazy(() => import('@/pages/AuthScreens').then((module) => ({ default: module.LoginScreen })))
 const SignupScreen = lazy(() => import('@/pages/AuthScreens').then((module) => ({ default: module.SignupScreen })))
-const ResetPasswordScreen = lazy(() => import('@/pages/AuthScreens').then((module) => ({ default: module.ResetPasswordScreen })))
 const Exhibition = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Exhibition })))
 const Profile = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Profile })))
 const Prompt = lazy(() => import('@/pages/CommunityScreens').then((module) => ({ default: module.Prompt })))
@@ -64,7 +63,7 @@ export function App() {
   const [page, id = '', subpage = ''] = path.startsWith('/') ? path.slice(1).split('/') : []
   const user = state.members.find((member) => member.id === state.userId)
   const work = state.works.find((item) => item.id === id)
-  const authPage = page === 'login' || page === 'signup' || page === 'reset-password'
+  const authPage = page === 'login' || page === 'signup'
 
   useEffect(() => {
     const handleRoute = () => setRoute(location.hash.slice(1))
@@ -158,7 +157,6 @@ export function App() {
     case 'studios': screen = <Studios state={state} />; break
     case 'login': screen = <LoginScreen query={query} userId={state.userId} onAuthenticated={onAuthenticated} />; break
     case 'signup': screen = <SignupScreen query={query} />; break
-    case 'reset-password': screen = <ResetPasswordScreen query={query} />; break
     case 'profile': screen = <Profile id={id} onLogout={logout} {...props} />; break
     case 'me': screen = user ? <Profile id={user.id} tab={id} onLogout={logout} {...props} /> : null; break
     case 'notice': {

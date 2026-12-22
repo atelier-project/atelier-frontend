@@ -27,7 +27,6 @@
 .auth-form [data-slot="input"] { height: 48px; padding-inline: 14px; border-radius: 8px; background: #fff; }
 .auth-form > [data-slot="button"] { min-height: 48px; margin-top: 5px; }
 .auth-form > [data-slot="button"] svg { margin-left: 3px; }
-.auth-subtle-link { display: block; width: fit-content; margin: 18px 0 0 auto; color: #665c52; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
 .auth-divider { display: flex; align-items: center; gap: 15px; margin-block: 37px 20px; color: #77716a; font-size: .82rem; }
 .auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: #dedbd6; }
 .auth-secondary-button { width: 100%; min-height: 46px; }
@@ -49,8 +48,6 @@
 .auth-form .auth-consent { display: flex; align-items: flex-start; gap: 9px; font-size: .82rem; font-weight: 400; line-height: 1.5; }
 .auth-consent input { width: 17px; height: 17px; flex: none; margin-top: 1px; accent-color: #99553f; }
 .auth-consent a { text-decoration: underline; text-underline-offset: 2px; }
-.auth-success { display: grid; gap: 18px; color: #527256; }
-.auth-success [data-slot="button"] { color: var(--foreground); }
 @media (max-width: 940px) {
   .auth-layout { display: block; }
   .auth-story { position: relative; height: 280px; min-height: 0; padding: 25px max(30px, calc((100% - 560px) / 2)); }
