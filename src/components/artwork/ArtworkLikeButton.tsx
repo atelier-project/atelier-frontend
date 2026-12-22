@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { Button } from '@/components/ui/button'
 import { PaintHeart } from './PaintHeart'
 
-type LikeProps = Pick<ComponentProps<typeof Button>, 'variant' | 'size' | 'className' | 'onClick' | 'children'> & {
+type LikeProps = Pick<ComponentProps<typeof Button>, 'variant' | 'size' | 'className' | 'disabled' | 'onClick' | 'children'> & {
   liked: boolean
   label: string
 }

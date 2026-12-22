@@ -5,7 +5,7 @@ import { apiBase } from './api-base'
 
 type Author = Pick<Member, 'id' | 'name' | 'avatarUrl'>
 type Post = Artwork & { author: Author; liked: boolean; comments: number }
-type Reply = { id: string; authorId: string; author: Author; text: string; likes: number }
+type Reply = { id: string; authorId: string; author: Author; text: string; likes: number; liked: boolean }
 type Page = { content: Post[]; hasNext: boolean }
 const samples = new Set(initialWorks.filter(work => work.type === 'community').map(work => work.id))
 

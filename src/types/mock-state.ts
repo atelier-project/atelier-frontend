@@ -5,6 +5,8 @@ interface Entry {
   authorId: string
   text: string
   likes?: number
+  liked?: boolean
+  likedBy?: string[]
 }
 
 export interface MockState {

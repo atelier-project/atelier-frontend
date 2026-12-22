@@ -16,6 +16,9 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
   const [note, setNote] = useState('')
   const [commentText, setCommentText] = useState('')
   const counted = useRef(false)
+  const submittingComment = useRef(false)
+  const [pendingLikes, setPendingLikes] = useState<ReadonlySet<string>>(new Set())
+  const likeRequests = useRef(new Set<string>())
   const userId = state.userId
   const author = state.members.find((member) => member.id === work.authorId)
   const comments = state.comments[work.id] ?? []
@@ -49,6 +52,47 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
       } catch { setNote("댓글 변경을 확인할 수 없습니다. 새로고침해 주세요."); return }
     }
     if (!commentId) setCommentText('')
+  }
+
+  async function toggleCommentLike(commentId: string, next: boolean) {
+    if (!userId) {
+      location.hash = authHref('login')
+      return
+    }
+    if (likeRequests.current.has(commentId)) return
+    likeRequests.current.add(commentId)
+    setPendingLikes(new Set(likeRequests.current))
+    try {
+      if (work.remote) {
+        await communityRequest(`/posts/${work.id}/comments/${commentId}/like`, next ? 'PUT' : 'DELETE')
+      }
+      update(current => {
+        if (current.userId !== userId) return current
+        return {
+          ...current,
+          comments: {
+            ...current.comments,
+            [work.id]: (current.comments[work.id] ?? []).map(comment => {
+              if (comment.id !== commentId) return comment
+              if (!work.remote) {
+                const voters = new Set(comment.likedBy)
+                if (next) voters.add(userId)
+                else voters.delete(userId)
+                return { ...comment, likedBy: [...voters] }
+              }
+              const delta = Number(next) - Number(Boolean(comment.liked))
+              return { ...comment, liked: next, likes: Math.max(0, (comment.likes ?? 0) + delta) }
+            }),
+          },
+        }
+      })
+      setNote('')
+    } catch {
+      setNote('댓글 좋아요를 변경하지 못했어요. 다시 시도해 주세요.')
+    } finally {
+      likeRequests.current.delete(commentId)
+      setPendingLikes(new Set(likeRequests.current))
+    }
   }
 
   return <main id="main" className="wrap community-detail">
@@ -85,22 +129,37 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
           <h2 id="post-comments-title">{"댓글"} <span>{comments.length}</span></h2>
           {comments.length ? <ul className="community-detail-comment-list">{comments.map((comment) => {
             const member = state.members.find((item) => item.id === comment.authorId)
+            const commentLiked = Boolean(userId && (work.remote ? comment.liked : comment.likedBy?.includes(userId)))
+            const count = (comment.likes ?? 0) + (work.remote ? 0 : comment.likedBy?.length ?? 0)
             return <li key={comment.id}>
               <a className="community-detail-avatar community-detail-comment-avatar" href={`#/profile/${comment.authorId}`} aria-label={`${member?.name ?? '작성자'} 프로필`}>
                 {member?.avatarUrl ? <img src={member.avatarUrl} alt="" /> : member?.name.slice(0, 1) ?? '?'}
               </a>
-              <div><a className="community-detail-comment-author" href={`#/profile/${comment.authorId}`}>{member?.name ?? "알 수 없는 작성자"}</a><p>{comment.text}</p>{Boolean(comment.likes) && <small>{"좋아요"} {comment.likes}</small>}</div>
-              {comment.authorId === userId && <Button variant="ghost" size="sm" onClick={() => void saveComment(undefined, comment.id)}>{"삭제"}</Button>}
+              <div><a className="community-detail-comment-author" href={`#/profile/${comment.authorId}`}>{member?.name ?? "알 수 없는 작성자"}</a><p>{comment.text}</p>
+                {comment.authorId === userId && <Button className="comment-delete" variant="ghost" size="xs" onClick={() => void saveComment(undefined, comment.id)}>삭제</Button>}
+              </div>
+              <ArtworkLikeButton className="comment-like" size="icon-lg" liked={commentLiked}
+                label={`댓글 좋아요 ${count}개`} disabled={pendingLikes.has(comment.id)}
+                onClick={() => void toggleCommentLike(comment.id, !commentLiked)}>
+                <span aria-hidden="true">{count}</span>
+              </ArtworkLikeButton>
             </li>
           })}</ul> : <p className="community-detail-empty">{"첫 댓글로 이야기를 시작해 보세요."}</p>}
           {userId ? <form className="community-detail-comment-form" onSubmit={(event) => {
             event.preventDefault()
             const text = commentText.trim()
-            if (!text || text.length > 1000) return
-            void saveComment(text)
+            if (!text || text.length > 1000 || submittingComment.current) return
+            submittingComment.current = true
+            void saveComment(text).finally(() => { submittingComment.current = false })
           }}>
             <Label htmlFor="post-comment-input" className="sr-only">{"댓글 내용"}</Label>
-            <Textarea id="post-comment-input" value={commentText} onChange={(event) => setCommentText(event.target.value)} maxLength={1000} rows={3} placeholder={"작품과 이야기에 대한 생각을 남겨 보세요"} />
+            <Textarea id="post-comment-input" value={commentText} onChange={(event) => setCommentText(event.target.value)}
+              onKeyDown={event => {
+                if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing
+                  || event.nativeEvent.keyCode === 229) return
+                event.preventDefault()
+                if (!event.repeat) event.currentTarget.form?.requestSubmit()
+              }} maxLength={1000} rows={3} placeholder={"작품과 이야기에 대한 생각을 남겨 보세요"} />
             <div><span>{commentText.length} / 1,000</span><Button type="submit" size="sm" disabled={!commentText.trim()}>{"댓글 등록"}</Button></div>
           </form> : <a className="community-detail-login" href={authHref('login')}>{"로그인하고 댓글 남기기 →"}</a>}
         </section>
