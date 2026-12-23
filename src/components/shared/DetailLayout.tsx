@@ -1,12 +1,13 @@
-import type { ReactNode } from 'react'
+import { component, view } from '@/vue/render'
+import type { VNodeChild } from 'vue'
 
-export function DetailLayout({ title, description, titleClassName, back, className, children }: {
+export const DetailLayout = component(function DetailLayout({ title, description, titleClassName, back, className, children }: {
   title: string
   description?: string
   titleClassName?: 'type-exhibition' | 'type-editorial'
   back?: { href: string; label: string }
   className?: string
-  children?: ReactNode
+  children?: VNodeChild
 }) {
   return (
     <main id="main" className={className ? `wrap detail ${className}` : 'wrap detail'}>
@@ -16,4 +17,4 @@ export function DetailLayout({ title, description, titleClassName, back, classNa
       {children}
     </main>
   )
-}
+})

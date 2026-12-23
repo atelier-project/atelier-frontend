@@ -1,7 +1,8 @@
-import * as React from "react"
+import { component, view } from '@/vue/render'
+import type { ComponentProps } from '@/vue/jsx-types'
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/utils/cn"
-import { Slot } from "radix-ui"
+import { Slot } from '@/vue/primitives'
 
 const badgeVariants = cva(
   "inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3",
@@ -25,14 +26,14 @@ const badgeVariants = cva(
   }
 )
 
-function Badge({
+const Badge = component(function Badge({
   className,
   variant = "default",
   asChild = false,
   ...props
-}: React.ComponentProps<"span"> &
+}: ComponentProps<"span"> &
   VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "span"
+  const Comp = asChild ? Slot.Root<"span"> : "span"
 
   return (
     <Comp
@@ -42,6 +43,6 @@ function Badge({
       {...props}
     />
   )
-}
+})
 
 export { Badge, badgeVariants }

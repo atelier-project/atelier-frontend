@@ -1,7 +1,8 @@
-import * as React from "react"
+﻿import { component, view } from '@/vue/render'
+import type { ComponentProps } from '@/vue/jsx-types'
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/utils/cn"
-import { Slot } from "radix-ui"
+import { Slot } from '@/vue/primitives'
 import { PaintLayers } from "./PaintLayers"
 
 import { usePaint } from "./usePaint"
@@ -40,7 +41,7 @@ const buttonVariants = cva(
   }
 )
 
-function Button({
+const Button = component(function Button({
   className,
   variant = "default",
   size = "default",
@@ -49,12 +50,12 @@ function Button({
   children,
   onClick,
   ...props
-}: React.ComponentProps<"button"> &
+}: ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
     paintKey?: string
   }) {
-  const Comp = asChild ? Slot.Root : "button"
+  const Comp = asChild ? Slot.Root<"button"> : "button"
   const painted = !!paintKey
   const { layers, addPaint } = usePaint(paintKey)
 
@@ -71,9 +72,9 @@ function Button({
       {...props}
     >
       {painted && layers.length > 0 && <PaintLayers layers={layers} />}
-      <Slot.Slottable>{children}</Slot.Slottable>
+      {children}
     </Comp>
   )
-}
+})
 
 export { Button, buttonVariants }

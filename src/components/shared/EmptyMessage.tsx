@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { component, view } from '@/vue/render'
+import type { VNodeChild } from 'vue'
 import { Empty as EmptyState, EmptyDescription } from '@/components/ui/empty'
 
-export function EmptyMessage({ children }: { children: ReactNode }) {
+export const EmptyMessage = component(function EmptyMessage({ children }: { children: VNodeChild }) {
   return <EmptyState className="bg-muted p-5"><EmptyDescription>{children}</EmptyDescription></EmptyState>
-}
+})

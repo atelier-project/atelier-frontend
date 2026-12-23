@@ -1,8 +1,9 @@
-import type { ReactElement } from 'react'
+import { component, view } from '@/vue/render'
+import type { VNode } from 'vue'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { LoadingImage } from '@/components/shared/LoadingImage'
 
-export function PhotoViewer({ image, title, children }: { image: string; title: string; children: ReactElement }) {
+export const PhotoViewer = component(function PhotoViewer({ image, title, children }: { image: string; title: string; children: VNode }) {
   return (
     <Dialog>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -12,4 +13,4 @@ export function PhotoViewer({ image, title, children }: { image: string; title: 
       </DialogContent>
     </Dialog>
   )
-}
+})

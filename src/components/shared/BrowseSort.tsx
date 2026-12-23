@@ -1,7 +1,8 @@
-import { Check, ChevronDown } from 'lucide-react'
-import { DropdownMenu } from 'radix-ui'
+import { component, view } from '@/vue/render'
+import { Check, ChevronDown } from '@lucide/vue'
+import { DropdownMenu } from '@/vue/primitives'
 
-export function BrowseSort<T extends string>({ labels, value, onChange }: {
+export const BrowseSort = component(function BrowseSort<T extends string>({ labels, value, onChange }: {
   labels: Record<T, string>
   value: T
   onChange: (value: T) => void
@@ -27,4 +28,4 @@ export function BrowseSort<T extends string>({ labels, value, onChange }: {
       </DropdownMenu.Root>
     </div>
   )
-}
+})

@@ -1,13 +1,14 @@
+import { component, view, Fragment, lazy, Suspense, useCallback, useEffect, useState } from '@/vue/render'
 import { Messenger } from '@/components/Messenger'
 import { canChat } from '@/services/chat'
 import { PreferencesMenu } from '@/components/shared/PreferencesMenu'
 import { usePreferences } from '@/services/preferences'
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { PaintLayers } from '@/components/ui/PaintLayers'
-import { PagePaint } from '@/components/shared/PagePaint'
+import PagePaint from '@/components/shared/PagePaint.vue'
 import { usePaint } from '@/components/ui/usePaint'
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from '@/components/ui/navigation-menu'
 import type { Artwork } from '@/types/artwork'
@@ -47,7 +48,7 @@ const info = {
   },
 }
 
-function PaintedNavItem({ href, label, active }: { href: string; label: string; active: boolean }) {
+const PaintedNavItem = component(function PaintedNavItem({ href, label, active }: { href: string; label: string; active: boolean }) {
   const { layers, addPaint } = usePaint(href)
   return <NavigationMenuItem>
     <NavigationMenuLink href={href} className="relative isolate hover:bg-transparent"
@@ -56,9 +57,9 @@ function PaintedNavItem({ href, label, active }: { href: string; label: string; 
       {label}
     </NavigationMenuLink>
   </NavigationMenuItem>
-}
+})
 
-export function App() {
+export const App = component(function App() {
   const { paint, dark } = usePreferences()
   const [state, setState] = useState(mockApi.load)
   const [route, setRoute] = useState(() => location.hash.slice(1))
@@ -275,4 +276,4 @@ export function App() {
       </footer>}
     </>
   )
-}
+})

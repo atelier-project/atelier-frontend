@@ -1,9 +1,10 @@
+import { component, view, Fragment, useEffect, useRef, useState } from '@/vue/render'
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from '@/components/ui/skeleton'
-import { ChevronDown, Eye, MessageCircle } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, Eye, MessageCircle } from '@lucide/vue'
+
 import { koreanTime } from '@/utils/format'
 import type { Artwork } from '@/types/artwork'
 import { COMMENT_BATCH_SIZE, communityRequest, loadDetail, loadMoreReplies } from '@/services/community'
@@ -15,7 +16,7 @@ import { authHref } from '@/utils/auth-navigation'
 
 const COMMENT_PAGE_SIZE = 5
 
-export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps & { work: Artwork }) {
+export const ArtworkDetail = component(function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps & { work: Artwork }) {
   const [note, setNote] = useState('')
   const [commentText, setCommentText] = useState('')
   const [commentLimit, setCommentLimit] = useState(COMMENT_PAGE_SIZE)
@@ -247,7 +248,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
           </a>
           <div>
             <a href={`#/profile/${work.authorId}`}>{author?.name ?? "알 수 없는 작성자"}</a>
-            <p>{work.createdAt && <time dateTime={work.createdAt}>{koreanTime(work.createdAt)}</time>}{work.updatedAt && <span>{work.createdAt ? ' · ' : ''}{"수정됨"}</span>}</p>
+            <p>{work.createdAt && <time datetime={work.createdAt}>{koreanTime(work.createdAt)}</time>}{work.updatedAt && <span>{work.createdAt ? ' · ' : ''}{"수정됨"}</span>}</p>
           </div>
           {userId === work.authorId && <div className="post-owner-actions">
             <Button asChild variant="ghost" size="sm"><a href={`#/compose/${work.id}`}>{"수정"}</a></Button>
@@ -275,19 +276,19 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
             if (!text || text.length > 1000 || saving) return
             void saveComment(text)
           }}>
-            <Label htmlFor="post-comment-input" className="sr-only">{"댓글 내용"}</Label>
+            <Label for="post-comment-input" className="sr-only">{"댓글 내용"}</Label>
             <Textarea id="post-comment-input" value={commentText} onChange={(event) => setCommentText(event.target.value)}
               onKeyDown={event => {
-                if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing
-                  || event.nativeEvent.keyCode === 229) return
+                if (event.key !== 'Enter' || event.shiftKey || event.isComposing
+                  || event.keyCode === 229) return
                 event.preventDefault()
                 if (!event.repeat) event.currentTarget.form?.requestSubmit()
-              }} maxLength={1000} rows={3} placeholder={"작품과 이야기에 대한 생각을 남겨 보세요"} />
+              }} maxlength={1000} rows={3} placeholder={"작품과 이야기에 대한 생각을 남겨 보세요"} />
             <div><span>{commentText.length} / 1,000</span><Button type="submit" size="sm" disabled={saving || !commentText.trim()}>{"댓글 등록"}</Button></div>
           </form> : <a className="community-detail-login" href={authHref('login')}>{"로그인하고 댓글 남기기 →"}</a>}
           <div className="comment-window">
             <div className="comment-scroll" ref={scrollBox} role="region" aria-label="댓글 목록"
-              tabIndex={0} aria-busy={initialLoading || loadingMore}
+              tabindex={0} aria-busy={initialLoading || loadingMore}
               onWheel={({ currentTarget: box, deltaY }) => {
                 if (!pageError && deltaY > 0 && box.scrollHeight <= box.clientHeight) void showMore()
               }}
@@ -308,7 +309,7 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
                         event.preventDefault()
                         if (editing.text.trim()) void saveComment(editing.text.trim(), comment.id)
                       }}>
-                        <Textarea autoFocus aria-label="댓글 수정" maxLength={1000} value={editing.text} disabled={saving}
+                        <Textarea autofocus aria-label="댓글 수정" maxlength={1000} value={editing.text} disabled={saving}
                           onChange={event => setEditing({ id: comment.id, text: event.target.value })} />
                         <Button type="button" variant="ghost" size="xs" disabled={saving} onClick={() => setEditing(undefined)}>취소</Button>
                         <Button type="submit" size="xs" disabled={saving || !editing.text.trim()}>저장</Button>
@@ -350,4 +351,4 @@ export function ArtworkDetail({ work, state, update, toggleLike }: ScreenProps &
       </article>
     </div>
   </main>
-}
+})

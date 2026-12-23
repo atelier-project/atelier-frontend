@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { Heart } from 'lucide-react'
+import { component, view, useState } from '@/vue/render'
 
-export function PaintHeart({ liked }: { liked: boolean }) {
+import { Heart } from '@lucide/vue'
+
+export const PaintHeart = component(function PaintHeart({ liked }: { liked: boolean }) {
   // A saved like is already filled when the icon first appears.
   const [initiallyLiked, setInitiallyLiked] = useState(liked)
   if (initiallyLiked && !liked) setInitiallyLiked(false)
@@ -19,4 +20,4 @@ export function PaintHeart({ liked }: { liked: boolean }) {
       <span className="paint-heart-drop" />
     </span>
   )
-}
+})

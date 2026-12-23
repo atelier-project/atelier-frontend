@@ -12,4 +12,10 @@ export default defineConfig(
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommended],
   },
+  {
+    files: ['src/**/*.tsx'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^(view|Fragment)$' }],
+    },
+  },
 )

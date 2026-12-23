@@ -1,7 +1,8 @@
-import * as React from "react"
+import { component, view } from '@/vue/render'
+import type { ComponentProps } from '@/vue/jsx-types'
 import { cn } from "@/utils/cn"
 
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+const Textarea = component(function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
@@ -12,6 +13,6 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
       {...props}
     />
   )
-}
+})
 
 export { Textarea }

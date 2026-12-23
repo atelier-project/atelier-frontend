@@ -1,11 +1,12 @@
-import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { component, view, Fragment, useState } from '@/vue/render'
+
+import { ChevronLeft, ChevronRight } from '@lucide/vue'
 import { LoadingImage } from '@/components/shared/LoadingImage'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import type { Artwork } from '@/types/artwork'
 
-export function PostGallery({ work, href }: { work: Artwork; href?: string }) {
+export const PostGallery = component(function PostGallery({ work, href }: { work: Artwork; href?: string }) {
   const [slide, setSlide] = useState(0)
   const count = work.images.length
   const index = Math.min(slide, Math.max(0, count - 1))
@@ -57,4 +58,4 @@ export function PostGallery({ work, href }: { work: Artwork; href?: string }) {
       </DialogContent>
     </Dialog>
   )
-}
+})

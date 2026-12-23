@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState } from '@/vue/render'
 
 export type PaintLayer = { id: number; color: string }
 const savedLayers = new Map<string, PaintLayer[]>()

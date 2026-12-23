@@ -1,4 +1,5 @@
-import * as React from "react"
+import { component, view } from '@/vue/render'
+import type { ComponentProps } from '@/vue/jsx-types'
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/utils/cn"
 
@@ -18,11 +19,11 @@ const alertVariants = cva(
   }
 )
 
-function Alert({
+const Alert = component(function Alert({
   className,
   variant,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+}: ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
   return (
     <div
       data-slot="alert"
@@ -31,9 +32,9 @@ function Alert({
       {...props}
     />
   )
-}
+})
 
-function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
+const AlertTitle = component(function AlertTitle({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-title"
@@ -44,12 +45,12 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
       {...props}
     />
   )
-}
+})
 
-function AlertDescription({
+const AlertDescription = component(function AlertDescription({
   className,
   ...props
-}: React.ComponentProps<"div">) {
+}: ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-description"
@@ -60,6 +61,6 @@ function AlertDescription({
       {...props}
     />
   )
-}
+})
 
 export { Alert, AlertTitle, AlertDescription }

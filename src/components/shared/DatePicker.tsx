@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Popover } from 'radix-ui'
+import { component, view, useState } from '@/vue/render'
+
+import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/vue'
+import { Popover } from '@/vue/primitives'
 import { Button } from '@/components/ui/button'
 
 const weekdayLabels = ['일', '월', '화', '수', '목', '금', '토']
@@ -12,21 +13,21 @@ const dateKey = (date: Date) => [
 const calendarMonth = (value: string) => new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, 1)
 type CalendarView = 'days' | 'months' | 'years'
 
-export function DatePicker({ name, label, defaultValue }: { name: string; label: string; defaultValue: string }) {
+export const DatePicker = component(function DatePicker({ name, label, defaultValue }: { name: string; label: string; defaultValue: string }) {
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' })
   const [value, setValue] = useState(defaultValue)
   const [month, setMonth] = useState(() => calendarMonth(today))
   const [open, setOpen] = useState(false)
-  const [view, setView] = useState<CalendarView>('days')
+  const [calendarMode, setCalendarMode] = useState<CalendarView>('days')
   const year = month.getFullYear()
   const decade = Math.floor(year / 10) * 10
   const monthIndex = month.getMonth()
   const numberOfDays = new Date(year, monthIndex + 1, 0).getDate()
-  const navigationUnit = { days: '달', months: '해', years: '10년' }[view]
+  const navigationUnit = { days: '달', months: '해', years: '10년' }[calendarMode]
 
   function navigate(offset: number) {
-    if (view === 'days') setMonth(new Date(year, monthIndex + offset, 1))
-    else setMonth(new Date(year + offset * (view === 'years' ? 10 : 1), monthIndex, 1))
+    if (calendarMode === 'days') setMonth(new Date(year, monthIndex + offset, 1))
+    else setMonth(new Date(year + offset * (calendarMode === 'years' ? 10 : 1), monthIndex, 1))
   }
 
   function selectDate(date: string) {
@@ -38,7 +39,7 @@ export function DatePicker({ name, label, defaultValue }: { name: string; label:
     <Popover.Root open={open} onOpenChange={(next) => {
       if (next) {
         setMonth(calendarMonth(value || today))
-        setView('days')
+        setCalendarMode('days')
       }
       setOpen(next)
     }}>
@@ -52,30 +53,30 @@ export function DatePicker({ name, label, defaultValue }: { name: string; label:
           <div className="notice-calendar-heading">
             <Button type="button" variant="ghost" size="icon-sm" aria-label={`이전 ${navigationUnit}`} onClick={() => navigate(-1)}><ChevronLeft /></Button>
             <div className="notice-calendar-switches" aria-live="polite">
-              <button type="button" aria-pressed={view === 'years'} onClick={() => setView(view === 'years' ? 'days' : 'years')}>
-                {view === 'years' ? `${decade}–${decade + 9}년` : `${year}년`}
+              <button type="button" aria-pressed={calendarMode === 'years'} onClick={() => setCalendarMode(calendarMode === 'years' ? 'days' : 'years')}>
+                {calendarMode === 'years' ? `${decade}–${decade + 9}년` : `${year}년`}
               </button>
-              {view !== 'years' && <button type="button" aria-pressed={view === 'months'} onClick={() => setView(view === 'months' ? 'days' : 'months')}>{monthIndex + 1}월</button>}
+              {calendarMode !== 'years' && <button type="button" aria-pressed={calendarMode === 'months'} onClick={() => setCalendarMode(calendarMode === 'months' ? 'days' : 'months')}>{monthIndex + 1}월</button>}
             </div>
             <Button type="button" variant="ghost" size="icon-sm" aria-label={`다음 ${navigationUnit}`} onClick={() => navigate(1)}><ChevronRight /></Button>
           </div>
-          {view === 'years' && <div className="notice-calendar-grid notice-calendar-options" role="group" aria-label="연도 선택">
+          {calendarMode === 'years' && <div className="notice-calendar-grid notice-calendar-options" role="group" aria-label="연도 선택">
             {Array.from({ length: 10 }, (_, index) => decade + index).map((option) => (
               <button key={option} type="button" aria-pressed={option === year} onClick={() => {
                 setMonth(new Date(option, monthIndex, 1))
-                setView('months')
+                setCalendarMode('months')
               }}>{option}년</button>
             ))}
           </div>}
-          {view === 'months' && <div className="notice-calendar-grid notice-calendar-options" role="group" aria-label="월 선택">
+          {calendarMode === 'months' && <div className="notice-calendar-grid notice-calendar-options" role="group" aria-label="월 선택">
             {Array.from({ length: 12 }, (_, index) => (
               <button key={index} type="button" aria-pressed={index === monthIndex} onClick={() => {
                 setMonth(new Date(year, index, 1))
-                setView('days')
+                setCalendarMode('days')
               }}>{index + 1}월</button>
             ))}
           </div>}
-          {view === 'days' && <div className="notice-calendar-grid">
+          {calendarMode === 'days' && <div className="notice-calendar-grid">
             {weekdayLabels.map((label) => <span key={label} className="notice-calendar-weekday">{label}</span>)}
             {Array.from({ length: numberOfDays }, (_, index) => {
               const day = index + 1
@@ -101,4 +102,4 @@ export function DatePicker({ name, label, defaultValue }: { name: string; label:
       </Popover.Portal>
     </Popover.Root>
   )
-}
+})

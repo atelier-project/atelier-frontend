@@ -1,9 +1,10 @@
-import { Moon, Paintbrush, Settings, X } from 'lucide-react'
-import { Popover, Switch } from 'radix-ui'
+import { component, view } from '@/vue/render'
+import { Moon, Paintbrush, Settings, X } from '@lucide/vue'
+import { Popover, Switch } from '@/vue/primitives'
 import { Button } from '@/components/ui/button'
 import { setPreference, usePreferences } from '@/services/preferences'
 
-export function PreferencesMenu() {
+export const PreferencesMenu = component(function PreferencesMenu() {
   const { dark, paint } = usePreferences()
   const title = '환경설정'
   return <Popover.Root>
@@ -17,15 +18,15 @@ export function PreferencesMenu() {
           <Popover.Close asChild><Button size="icon-sm" variant="ghost" aria-label="닫기"><X /></Button></Popover.Close>
         </div>
         <div className="preferences-row">
-          <Moon /><label htmlFor="theme-setting">다크 모드</label>
-          <Switch.Root id="theme-setting" checked={dark} onCheckedChange={value => setPreference('dark', value)}><Switch.Thumb /></Switch.Root>
+          <Moon /><label for="theme-setting">다크 모드</label>
+          <Switch.Root id="theme-setting" checked={dark} onCheckedChange={value => setPreference('dark', value === true)}><Switch.Thumb /></Switch.Root>
         </div>
         <div className="preferences-row">
-          <Paintbrush /><label htmlFor="paint-setting">클릭 효과</label>
-          <Switch.Root id="paint-setting" checked={paint} onCheckedChange={value => setPreference('paint', value)}><Switch.Thumb /></Switch.Root>
+          <Paintbrush /><label for="paint-setting">클릭 효과</label>
+          <Switch.Root id="paint-setting" checked={paint} onCheckedChange={value => setPreference('paint', value === true)}><Switch.Thumb /></Switch.Root>
         </div>
         <p>{dark ? '빈 공간을 클릭하면 별이 반짝여요.' : '빈 공간을 클릭하면 물감이 찍혀요.'}</p>
       </Popover.Content>
     </Popover.Portal>
   </Popover.Root>
-}
+})

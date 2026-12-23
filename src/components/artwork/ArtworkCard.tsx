@@ -1,4 +1,5 @@
-import { Heart, Eye } from 'lucide-react'
+import { component, view, Fragment } from '@/vue/render'
+import { Heart, Eye } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { categories } from '@/services/catalog'
@@ -8,7 +9,7 @@ import { ArtworkLikeButton } from '@/components/artwork/ArtworkLikeButton'
 import type { Artwork } from '@/types/artwork'
 import type { MockState } from '@/types/mock-state'
 
-export function ArtworkCard({ work, state, onLike, market = false, now = 0 }: { work: Artwork; state: MockState; onLike: () => void; market?: boolean; now?: number }) {
+export const ArtworkCard = component(function ArtworkCard({ work, state, onLike, market = false, now = 0 }: { work: Artwork; state: MockState; onLike: () => void; market?: boolean; now?: number }) {
   const likes = state.likes[work.id] ?? []
   const likeCount = work.likes + likes.length
   const liked = state.userId !== null && likes.includes(state.userId)
@@ -68,4 +69,4 @@ export function ArtworkCard({ work, state, onLike, market = false, now = 0 }: { 
       </CardContent>
     </Card>
   )
-}
+})

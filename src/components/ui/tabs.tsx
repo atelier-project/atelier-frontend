@@ -1,15 +1,14 @@
-"use client"
-
-import * as React from "react"
+import { component, view } from '@/vue/render'
+import type { ComponentProps } from '@/vue/jsx-types'
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/utils/cn"
-import { Tabs as TabsPrimitive } from "radix-ui"
+import { Tabs as TabsPrimitive } from '@/vue/primitives'
 
-function Tabs({
+const Tabs = component(function Tabs({
   className,
   orientation = "horizontal",
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Root>) {
+}: ComponentProps<typeof TabsPrimitive.Root>) {
   return (
     <TabsPrimitive.Root
       data-slot="tabs"
@@ -22,7 +21,7 @@ function Tabs({
       {...props}
     />
   )
-}
+})
 
 const tabsListVariants = cva(
   "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none",
@@ -39,11 +38,11 @@ const tabsListVariants = cva(
   }
 )
 
-function TabsList({
+const TabsList = component(function TabsList({
   className,
   variant = "default",
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.List> &
+}: ComponentProps<typeof TabsPrimitive.List> &
   VariantProps<typeof tabsListVariants>) {
   return (
     <TabsPrimitive.List
@@ -53,12 +52,12 @@ function TabsList({
       {...props}
     />
   )
-}
+})
 
-function TabsTrigger({
+const TabsTrigger = component(function TabsTrigger({
   className,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
+}: ComponentProps<typeof TabsPrimitive.Trigger>) {
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
@@ -69,12 +68,12 @@ function TabsTrigger({
       {...props}
     />
   )
-}
+})
 
-function TabsContent({
+const TabsContent = component(function TabsContent({
   className,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Content>) {
+}: ComponentProps<typeof TabsPrimitive.Content>) {
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
@@ -82,6 +81,6 @@ function TabsContent({
       {...props}
     />
   )
-}
+})
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

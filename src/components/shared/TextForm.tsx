@@ -1,8 +1,9 @@
+import { component, view } from '@/vue/render'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 
-export function TextForm({ label, submit, onSubmit }: { label: string; submit: string; onSubmit: (text: string) => void }) {
+export const TextForm = component(function TextForm({ label, submit, onSubmit }: { label: string; submit: string; onSubmit: (text: string) => void }) {
   return <form className="inline-form" onSubmit={(event) => {
     event.preventDefault()
     const form = event.currentTarget
@@ -11,7 +12,7 @@ export function TextForm({ label, submit, onSubmit }: { label: string; submit: s
     onSubmit(text)
     form.reset()
   }}>
-    <Label><span className="sr-only">{label}</span><Input name="text" placeholder={label} required maxLength={500} /></Label>
+    <Label><span className="sr-only">{label}</span><Input name="text" placeholder={label} required maxlength={500} /></Label>
     <Button size="lg">{submit}</Button>
   </form>
-}
+})

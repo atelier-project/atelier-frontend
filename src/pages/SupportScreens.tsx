@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { Search } from 'lucide-react'
+import { component, view, Fragment, useEffect, useState } from '@/vue/render'
+import type { VNodeChild } from 'vue'
+import { Search } from '@lucide/vue'
 import { DetailLayout } from '@/components/shared/DetailLayout'
 import { DatePicker } from '@/components/shared/DatePicker'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
@@ -11,11 +12,11 @@ import '@/assets/support.css'
 
 type Result<T> = { data: T } | { error: unknown }
 
-function SupportContent<T, Key>({ load, request, notFound, children }: {
+const SupportContent = component(function SupportContent<T, Key>({ load, request, notFound, children }: {
   load: (request: Key, signal: AbortSignal) => Promise<T>
   request: Key
   notFound?: string
-  children: (data: T) => ReactNode
+  children: (data: T) => VNodeChild
 }) {
   const [result, setResult] = useState<Result<T>>()
   const [attempt, setAttempt] = useState(0)
@@ -42,7 +43,7 @@ function SupportContent<T, Key>({ load, request, notFound, children }: {
       }}>다시 시도</Button>
     </div>
   )
-}
+})
 
 const noticeBack = { label: '공지사항', href: '#/notice' }
 const noticeHref = (id: string | number) => '#/notice/' + encodeURIComponent(id)
@@ -50,11 +51,11 @@ function listHref(page: number, query = '') {
   return (page === 0 ? '#/notice' : '#/notice/page/' + (page + 1)) + (query ? '?' + query : '')
 }
 
-function NoticeDate({ value }: { value: string }) {
-  return <time dateTime={value}>{value.slice(0, 10).replaceAll('-', '.')}</time>
-}
+const NoticeDate = component(function NoticeDate({ value }: { value: string }) {
+  return <time datetime={value}>{value.slice(0, 10).replaceAll('-', '.')}</time>
+})
 
-export function NoticeList({ page, query }: { page: number; query: string }) {
+export const NoticeList = component(function NoticeList({ page, query }: { page: number; query: string }) {
   const filters = new URLSearchParams(query)
   const request = new URLSearchParams({ page: String(page), size: String(noticePageSize) })
   for (const field of ['startDate', 'endDate', 'keyword']) {
@@ -86,7 +87,7 @@ export function NoticeList({ page, query }: { page: number; query: string }) {
       </form>
       <SupportContent key={request.toString()} load={listNotices} request={request.toString()}>{({ content, totalPages, totalElements }) => (
         <>
-          <div className="support-notice-table-wrap" role="region" aria-label="공지사항 목록" tabIndex={0}>
+          <div className="support-notice-table-wrap" role="region" aria-label="공지사항 목록" tabindex={0}>
             <table className="support-notice-table">
               <thead><tr>
                 <th scope="col">번호</th><th scope="col">제목</th><th scope="col">작성자</th><th scope="col">작성날짜</th><th scope="col">조회수</th>
@@ -101,7 +102,7 @@ export function NoticeList({ page, query }: { page: number; query: string }) {
                     <td>{notice.views}</td>
                   </tr>
                 ))}
-                {!content.length && <tr><td colSpan={5}>{query ? '검색 조건에 맞는 공지가 없어요.' : page ? '이 페이지에 표시할 공지가 없어요.' : '등록된 공지가 없어요.'}</td></tr>}
+                {!content.length && <tr><td colspan={5}>{query ? '검색 조건에 맞는 공지가 없어요.' : page ? '이 페이지에 표시할 공지가 없어요.' : '등록된 공지가 없어요.'}</td></tr>}
               </tbody>
             </table>
           </div>
@@ -114,9 +115,9 @@ export function NoticeList({ page, query }: { page: number; query: string }) {
       )}</SupportContent>
     </main>
   )
-}
+})
 
-export function NoticeDetail({ id }: { id: string }) {
+export const NoticeDetail = component(function NoticeDetail({ id }: { id: string }) {
   return (
     <DetailLayout title="공지사항" back={noticeBack} className="support-notice-page">
       <SupportContent key={id} load={readNotice} request={id} notFound="공지를 찾을 수 없어요.">{(notice) => (
@@ -139,9 +140,9 @@ export function NoticeDetail({ id }: { id: string }) {
       )}</SupportContent>
     </DetailLayout>
   )
-}
+})
 
-export function FaqScreen() {
+export const FaqScreen = component(function FaqScreen() {
   return (
     <main id="main" className="wrap detail support-faq-page">
       <h1>자주 묻는 질문</h1>
@@ -155,4 +156,4 @@ export function FaqScreen() {
       ) : <EmptyMessage>등록된 질문이 없어요.</EmptyMessage>}</SupportContent>
     </main>
   )
-}
+})

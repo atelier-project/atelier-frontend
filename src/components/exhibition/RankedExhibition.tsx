@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react'
-import type { CSSProperties, PointerEvent, WheelEvent } from 'react'
+import { component, view, useRef, useState } from '@/vue/render'
+
+import type { CSSProperties } from 'vue'
+import type { PointerEvent, WheelEvent } from '@/vue/jsx-types'
 import { Button } from '@/components/ui/button'
 import { LoadingImage } from '@/components/shared/LoadingImage'
 import type { MockState } from '@/types/mock-state'
 
 const wrap = (index: number, count: number) => (index % count + count) % count
 
-export function RankedExhibition({ state }: { state: MockState }) {
+export const RankedExhibition = component(function RankedExhibition({ state }: { state: MockState }) {
   const ranked = state.works.filter((work) => work.images.length > 0)
     .map((work) => ({ work, likes: work.likes + (state.likes[work.id]?.length ?? 0) }))
     .sort((a, b) => b.likes - a.likes)
@@ -78,7 +80,7 @@ export function RankedExhibition({ state }: { state: MockState }) {
         onPointerMove={trackDrag}
         onPointerUp={endDragEvent => endDrag(endDragEvent)}
         onPointerCancel={event => endDrag(event, true)}
-        onLostPointerCapture={event => endDrag(event, true)}
+        onLostpointercapture={event => endDrag(event, true)}
         onPointerLeave={event => { if (!drag.current?.moved) endDrag(event, true) }}
         onWheel={scroll}
         onKeyDown={event => {
@@ -103,7 +105,7 @@ export function RankedExhibition({ state }: { state: MockState }) {
               className="ranked-slide"
               data-distance={Math.abs(offset)}
               aria-hidden={Math.abs(offset) > 2}
-              tabIndex={offset === 0 ? 0 : -1}
+              tabindex={offset === 0 ? 0 : -1}
               aria-label={`${index + 1}위 ${work.title}`}
               style={{ '--offset': offset } as CSSProperties}
               href={`#/artwork/${work.id}`}
@@ -133,4 +135,4 @@ export function RankedExhibition({ state }: { state: MockState }) {
       </div>
     </div>
   )
-}
+})

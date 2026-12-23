@@ -1,9 +1,10 @@
+import { component, view, Fragment, useEffect, useRef, useState } from '@/vue/render'
 import { suggestDraft, type AiDraft } from '@/services/ai-draft'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog'
-import { Sparkles } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import type { ChangeEvent, FormEvent } from 'react'
-import { ImagePlus, X } from 'lucide-react'
+import { Sparkles } from '@lucide/vue'
+
+import type { ChangeEvent, FormEvent } from '@/vue/jsx-types'
+import { ImagePlus, X } from '@lucide/vue'
 import { DetailLayout } from '@/components/shared/DetailLayout'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { LoadingImage } from '@/components/shared/LoadingImage'
@@ -33,7 +34,7 @@ function seoulDate(value: string) {
 
 type Photo = { id: string; source: string; file?: File }
 
-export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'state' | 'update'> & {
+export const PostCompose = component(function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'state' | 'update'> & {
   work?: Artwork
   kind: ArtworkType
 }) {
@@ -245,47 +246,47 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
               {draftError && <Alert variant="destructive" role="alert"><AlertDescription>{draftError}</AlertDescription></Alert>}
             </div>
             <div className="post-compose-field">
-              <Label htmlFor="post-title">{"제목"} <span className="muted">{"(필수)"}</span></Label>
-              <Input id="post-title" name="title" placeholder={"제목을 입력해 주세요"} required maxLength={maxTitleLength} value={title} onChange={(event) => setTitle(event.target.value)} />
+              <Label for="post-title">{"제목"} <span className="muted">{"(필수)"}</span></Label>
+              <Input id="post-title" name="title" placeholder={"제목을 입력해 주세요"} required maxlength={maxTitleLength} value={title} onChange={(event) => setTitle(event.target.value)} />
               <span className="post-field-count">{title.length} / {maxTitleLength}</span>
             </div>
             {market && <>
               <div className="market-field-row">
                 <div className="post-compose-field">
-                  <Label htmlFor="price">{auction ? "시작가" : "판매가"} {"(원)"}</Label>
-                  <Input id="price" inputMode="numeric" required placeholder={"금액 입력"} value={price} onChange={e => setPrice(e.target.value.replace(/\D/g, '').slice(0, 11))} />
+                  <Label for="price">{auction ? "시작가" : "판매가"} {"(원)"}</Label>
+                  <Input id="price" inputmode="numeric" required placeholder={"금액 입력"} value={price} onChange={e => setPrice(e.target.value.replace(/\D/g, '').slice(0, 11))} />
                   {price && <small>{Number(price) < 1000 || Number(price) > 1000000000 ? "1,000원에서 10억 원 사이로 입력해 주세요." : won(Number(price))}</small>}
                 </div>
                 {auction && <div className="post-compose-field">
-                  <Label htmlFor="buy-now">{"즉시 구매가 (선택)"}</Label>
-                  <Input id="buy-now" inputMode="numeric" placeholder={"금액 입력"} value={buyNow} onChange={e => setBuyNow(e.target.value.replace(/\D/g, '').slice(0, 11))} />
+                  <Label for="buy-now">{"즉시 구매가 (선택)"}</Label>
+                  <Input id="buy-now" inputmode="numeric" placeholder={"금액 입력"} value={buyNow} onChange={e => setBuyNow(e.target.value.replace(/\D/g, '').slice(0, 11))} />
                   {invalidBuy ? <small role="alert">{"시작가보다 높게 설정해 주세요."}</small> : buyNow && <small>{won(Number(buyNow))}</small>}
                 </div>}
-                {!auction && <div className="post-compose-field"><Label htmlFor="dimensions">{"작품 크기 (선택)"}</Label>
-                  <Input id="dimensions" name="dimensions" maxLength={50} defaultValue={work?.dimensions} placeholder={"예: 30 × 40 cm"} /></div>}
+                {!auction && <div className="post-compose-field"><Label for="dimensions">{"작품 크기 (선택)"}</Label>
+                  <Input id="dimensions" name="dimensions" maxlength={50} defaultValue={work?.dimensions} placeholder={"예: 30 × 40 cm"} /></div>}
               </div>
               {auction && <>
-                <div className="post-compose-field"><Label htmlFor="deadline">{"종료 일시 (한국 시간)"}</Label>
+                <div className="post-compose-field"><Label for="deadline">{"종료 일시 (한국 시간)"}</Label>
                   <Input id="deadline" type="datetime-local" required value={end} onChange={e => setEnd(e.target.value)} />
                   <small>{"입찰은 현재가보다 1,000원 이상 높게 받습니다."}</small>
                 </div>
-                <div className="post-compose-field"><Label htmlFor="dimensions">{"작품 크기 (선택)"}</Label>
-                  <Input id="dimensions" name="dimensions" maxLength={50} defaultValue={work?.dimensions} placeholder={"예: 30 × 40 cm"} /></div>
+                <div className="post-compose-field"><Label for="dimensions">{"작품 크기 (선택)"}</Label>
+                  <Input id="dimensions" name="dimensions" maxlength={50} defaultValue={work?.dimensions} placeholder={"예: 30 × 40 cm"} /></div>
               </>}
               <div className="market-field-row">
-                <div className="post-compose-field"><Label htmlFor="condition">{"작품 상태"}</Label>
+                <div className="post-compose-field"><Label for="condition">{"작품 상태"}</Label>
                   <select name="condition" id="condition" defaultValue={work?.condition}><option value="새 작품">{"새 작품"}</option><option value="전시 이력 있음">{"전시 이력 있음"}</option><option value="사용감 있음">{"사용감 있음"}</option></select>
                 </div>
-                <div className="post-compose-field"><Label htmlFor="delivery">{"거래 방식"}</Label>
+                <div className="post-compose-field"><Label for="delivery">{"거래 방식"}</Label>
                   <select id="delivery" value={delivery} onChange={e => setDelivery(e.target.value)}><option value="택배 · 배송비 포함">{"택배 · 배송비 포함"}</option><option value="택배 · 착불">{"택배 · 착불"}</option><option value="직거래">{"직거래"}</option></select>
                 </div>
               </div>
-              {pickup && <div className="post-compose-field"><Label htmlFor="place">{"직거래 희망 장소"}</Label>
-                <Input id="place" required maxLength={80} placeholder={"동네 또는 가까운 역"} value={place} onChange={e => setPlace(e.target.value)} /></div>}
+              {pickup && <div className="post-compose-field"><Label for="place">{"직거래 희망 장소"}</Label>
+                <Input id="place" required maxlength={80} placeholder={"동네 또는 가까운 역"} value={place} onChange={e => setPlace(e.target.value)} /></div>}
             </>}
             <div className="post-compose-field">
-              <Label htmlFor="post-description">{"내용"} <span className="muted">{market || photos.length ? "(선택)" : "(필수)"}</span></Label>
-              <Textarea id="post-description" name="description" placeholder={market ? "작품의 재료, 제작 연도, 보관 상태 등을 알려 주세요" : "작품 이야기, 질문, 일상 등 함께 나누고 싶은 이야기를 적어 주세요"} rows={8} maxLength={maxContentLength} required={!market && !photos.length} value={description} onChange={(event) => setDescription(event.target.value)} />
+              <Label for="post-description">{"내용"} <span className="muted">{market || photos.length ? "(선택)" : "(필수)"}</span></Label>
+              <Textarea id="post-description" name="description" placeholder={market ? "작품의 재료, 제작 연도, 보관 상태 등을 알려 주세요" : "작품 이야기, 질문, 일상 등 함께 나누고 싶은 이야기를 적어 주세요"} rows={8} maxlength={maxContentLength} required={!market && !photos.length} value={description} onChange={(event) => setDescription(event.target.value)} />
               <span className="post-field-count">{description.length} / {maxContentLength.toLocaleString('ko-KR')}</span>
             </div>
           </section>
@@ -317,4 +318,4 @@ export function PostCompose({ work, state, update, kind }: Pick<ScreenProps, 'st
       </Dialog>
     </DetailLayout>
   )
-}
+})

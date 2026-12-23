@@ -71,7 +71,7 @@ export const mockApi = {
       // Never restore server posts or per-session reactions from browser storage.
       const localOnly = (id: string) => !/^-?\d+$/.test(id)
       const local = {
-        ...state, userId: null, galleries: undefined, studioCounts: undefined,
+        ...state, userId: null, galleries: undefined, studios: undefined, studioCounts: undefined,
         joined: state.studioCounts ? {} : state.joined,
         works: state.works.filter(work => !work.remote && !work.marketSeed),
         members: state.members.filter(member => localOnly(member.id)),

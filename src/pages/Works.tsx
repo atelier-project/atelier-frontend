@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { component, view, useEffect, useState } from '@/vue/render'
+
+import { Plus } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { ArtworkCard } from '@/components/artwork/ArtworkCard'
 import { BrowseSort } from '@/components/shared/BrowseSort'
@@ -13,7 +14,7 @@ type Filter = keyof typeof categories
 
 const marketFilters = ['sale', 'auction'] as const
 
-export function Works({ state, filter, toggleLike }: {
+export const Works = component(function Works({ state, filter, toggleLike }: {
   state: MockState
   filter: Filter
   toggleLike: (work: Artwork) => void
@@ -92,4 +93,4 @@ export function Works({ state, filter, toggleLike }: {
       </div>
     </main>
   )
-}
+})

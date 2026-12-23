@@ -1,5 +1,7 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowRight, Heart, MessageCircle } from 'lucide-react'
+import { component, view, useEffect, useState } from '@/vue/render'
+import type { VNodeChild } from 'vue'
+import type { FormEvent } from '@/vue/jsx-types'
+import { ArrowRight, Heart, MessageCircle } from '@lucide/vue'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,7 +18,7 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : '요청을 처리하지 못했습니다. 다시 시도해 주세요.'
 }
 
-function AuthShell({ children }: { children: ReactNode }) {
+const AuthShell = component(function AuthShell({ children }: { children: VNodeChild }) {
   return <main id="main" className="auth-layout">
     <section className="auth-story" aria-label="Atelier 소개">
       <a className="auth-story-logo" href="#"><img src={logo} alt="Atelier 홈" /></a>
@@ -39,13 +41,13 @@ function AuthShell({ children }: { children: ReactNode }) {
       <p className="auth-panel-footer">© Atelier · <a href="#/terms">이용약관</a></p>
     </section>
   </main>
-}
+})
 
-function FormError({ message }: { message: string }) {
+const FormError = component(function FormError({ message }: { message: string }) {
   return message && <Alert variant="destructive" role="alert"><AlertDescription>{message}</AlertDescription></Alert>
-}
+})
 
-export function LoginScreen({ query, userId, onAuthenticated }: {
+export const LoginScreen = component(function LoginScreen({ query, userId, onAuthenticated }: {
   query: string
   userId: string | null
   onAuthenticated: (member: Member) => void
@@ -86,20 +88,20 @@ export function LoginScreen({ query, userId, onAuthenticated }: {
     </div>
     {registered && <Alert role="status"><AlertDescription>가입이 완료되었습니다. 로그인해 주세요.</AlertDescription></Alert>}
     <form className="auth-form" onSubmit={(event) => { void submit(event) }}>
-      <Label>휴대폰 번호, 이메일 또는 닉네임<Input name="identifier" autoComplete="username" required placeholder="휴대폰 번호, 이메일 또는 닉네임" /></Label>
-      <Label>비밀번호<Input name="password" type="password" autoComplete="current-password" required placeholder="비밀번호" /></Label>
+      <Label>휴대폰 번호, 이메일 또는 닉네임<Input name="identifier" autocomplete="username" required placeholder="휴대폰 번호, 이메일 또는 닉네임" /></Label>
+      <Label>비밀번호<Input name="password" type="password" autocomplete="current-password" required placeholder="비밀번호" /></Label>
       <FormError message={error} />
       <Button size="lg" disabled={pending}>{pending ? '로그인 중…' : '로그인'} <ArrowRight size={17} aria-hidden="true" /></Button>
     </form>
     <div className="auth-divider"><span>처음 오셨나요?</span></div>
     <Button asChild variant="outline" size="lg" className="auth-secondary-button"><a href={authHref('signup', returnTo)}>회원가입</a></Button>
   </AuthShell>
-}
+})
 
 type Contact = { value: string; code: string; verified: boolean }
 const emptyContact: Contact = { value: '', code: '', verified: false }
 
-function VerificationField({ channel, contact, onChange }: {
+const VerificationField = component(function VerificationField({ channel, contact, onChange }: {
   channel: VerificationChannel
   contact: Contact
   onChange: (contact: Contact) => void
@@ -148,18 +150,18 @@ function VerificationField({ channel, contact, onChange }: {
   }
 
   return <div className="auth-verification">
-    <Label>{label}<Input type={channel === 'phone' ? 'tel' : 'email'} inputMode={channel === 'phone' ? 'tel' : 'email'} autoComplete={channel === 'phone' ? 'tel' : 'email'} disabled={pending} value={contact.value} onChange={(event) => { onChange({ value: event.target.value, code: '', verified: false }); setSentAt(0); setError('') }} required placeholder={channel === 'phone' ? '숫자만 입력해 주세요' : 'name@example.com'} /></Label>
+    <Label>{label}<Input type={channel === 'phone' ? 'tel' : 'email'} inputmode={channel === 'phone' ? 'tel' : 'email'} autocomplete={channel === 'phone' ? 'tel' : 'email'} disabled={pending} value={contact.value} onChange={(event) => { onChange({ value: event.target.value, code: '', verified: false }); setSentAt(0); setError('') }} required placeholder={channel === 'phone' ? '숫자만 입력해 주세요' : 'name@example.com'} /></Label>
     <Button type="button" variant="outline" disabled={pending || contact.verified || cooldown > 0} onClick={() => { void send() }}>{cooldown ? `${cooldown}초 후 재발송` : sentAt ? '다시 보내기' : '인증번호 받기'}</Button>
     <div className="auth-code-row">
-      <Label>인증번호<Input type="text" inputMode="numeric" maxLength={6} disabled={pending} value={contact.code} onChange={(event) => onChange({ ...contact, code: event.target.value.replace(/\D/g, '').slice(0, 6), verified: false })} placeholder="6자리 숫자" /></Label>
+      <Label>인증번호<Input type="text" inputmode="numeric" maxlength={6} disabled={pending} value={contact.code} onChange={(event) => onChange({ ...contact, code: event.target.value.replace(/\D/g, '').slice(0, 6), verified: false })} placeholder="6자리 숫자" /></Label>
       <Button type="button" variant="outline" disabled={pending || contact.verified || !validCode(contact.code)} onClick={() => { void verify() }}>{contact.verified ? '인증 완료' : '인증 확인'}</Button>
     </div>
     <p className="auth-field-help" role="status">{contact.verified ? `${label} 인증이 완료되었습니다.` : sentAt ? `인증번호 유효 시간 ${Math.floor(expires / 60)}:${String(expires % 60).padStart(2, '0')} · 재발송은 1분 간격, 하루 최대 5회` : '인증번호는 3분 동안 유효합니다.'}</p>
     <FormError message={error} />
   </div>
-}
+})
 
-export function SignupScreen({ query }: { query: string }) {
+export const SignupScreen = component(function SignupScreen({ query }: { query: string }) {
   const returnTo = authReturnTo(query)
   const [phone, setPhone] = useState<Contact>(emptyContact)
   const [email, setEmail] = useState<Contact>(emptyContact)
@@ -203,11 +205,11 @@ export function SignupScreen({ query }: { query: string }) {
     <form className="auth-form" onSubmit={(event) => { void submit(event) }}>
       <VerificationField channel="phone" contact={phone} onChange={setPhone} />
       <VerificationField channel="email" contact={email} onChange={setEmail} />
-      <Label>비밀번호<Input name="password" type="password" autoComplete="new-password" minLength={8} maxLength={64} required placeholder="영문·숫자 포함 8~64자" /></Label>
-      <Label>비밀번호 확인<Input name="passwordConfirmation" type="password" autoComplete="new-password" required placeholder="비밀번호 다시 입력" /></Label>
+      <Label>비밀번호<Input name="password" type="password" autocomplete="new-password" minlength={8} maxlength={64} required placeholder="영문·숫자 포함 8~64자" /></Label>
+      <Label>비밀번호 확인<Input name="passwordConfirmation" type="password" autocomplete="new-password" required placeholder="비밀번호 다시 입력" /></Label>
       <div className="auth-nickname-field">
         <div className="auth-nickname">
-          <Label>닉네임<Input name="nickname" autoComplete="nickname" minLength={3} maxLength={26} required disabled={nicknameChecking} aria-invalid={Boolean(nicknameError)} aria-describedby={nicknameError ? 'nickname-error' : undefined} value={nickname} onChange={(event) => { setNickname(event.target.value); setNicknameAvailable(false); setNicknameError('') }} placeholder="영문 소문자·숫자·_·. 3~26자" /></Label>
+          <Label>닉네임<Input name="nickname" autocomplete="nickname" minlength={3} maxlength={26} required disabled={nicknameChecking} aria-invalid={Boolean(nicknameError)} aria-describedby={nicknameError ? 'nickname-error' : undefined} value={nickname} onChange={(event) => { setNickname(event.target.value); setNicknameAvailable(false); setNicknameError('') }} placeholder="영문 소문자·숫자·_·. 3~26자" /></Label>
           <Button type="button" variant="outline" disabled={nicknameChecking || nicknameAvailable} onClick={() => { void (async () => {
             if (!validNickname(nickname)) { setNicknameError('영문 소문자·숫자·_·.을 사용해 3~26자로 입력해 주세요.'); return }
             setNicknameChecking(true)
@@ -222,7 +224,7 @@ export function SignupScreen({ query }: { query: string }) {
         </div>
         {nicknameError && <p id="nickname-error" className="auth-inline-error" role="alert">{nicknameError}</p>}
       </div>
-      <Label>이름<Input name="name" autoComplete="name" required placeholder="실명 입력" /></Label>
+      <Label>이름<Input name="name" autocomplete="name" required placeholder="실명 입력" /></Label>
       <Label>생년월일<Input name="birthDate" type="date" max={ageCutoff()} required /></Label>
       <Label className="auth-consent"><input name="agreedToTerms" type="checkbox" required /><span><a href="#/terms" target="_blank" rel="noreferrer">이용약관</a>을 확인했으며 필수 약관에 동의합니다.</span></Label>
       <FormError message={error} />
@@ -230,4 +232,4 @@ export function SignupScreen({ query }: { query: string }) {
     </form>
     <p className="auth-switch">이미 계정이 있나요? <a href={authHref('login', returnTo)}>로그인</a></p>
   </AuthShell>
-}
+})

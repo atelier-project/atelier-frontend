@@ -1,8 +1,9 @@
+import { component, view, Fragment, useEffect, useRef, useState } from '@/vue/render'
 import { canChat, showInquiries, startChat } from '@/services/chat'
 import { communityRequest, loadMarket } from '@/services/community'
 import { ArtworkLikeButton } from '@/components/artwork/ArtworkLikeButton'
-import { useEffect, useRef, useState } from 'react'
-import { ChevronRight, Clock3, Eye, Gavel, Heart, Minus, Plus, Share2 } from 'lucide-react'
+
+import { ChevronRight, Clock3, Eye, Gavel, Heart, Minus, Plus, Share2 } from '@lucide/vue'
 import { TextForm } from '@/components/shared/TextForm'
 import { PostGallery } from '@/components/artwork/PostGallery'
 import { LoadingImage } from '@/components/shared/LoadingImage'
@@ -26,7 +27,7 @@ function countdown(ms: number) {
 
 type Action = '구매 요청' | '입찰' | '즉시 구매'
 
-export function MarketDetail({ work, state, update, toggleLike }: ScreenProps & { work: Artwork }) {
+export const MarketDetail = component(function MarketDetail({ work, state, update, toggleLike }: ScreenProps & { work: Artwork }) {
   const post = work.id.slice(7)
   const [offers, setOffers] = useState<{ amount: number; createdAt: string; mine: boolean }[]>([])
   useEffect(() => {
@@ -152,9 +153,9 @@ export function MarketDetail({ work, state, update, toggleLike }: ScreenProps & 
         </dl>
         <p className="market-description">{work.description}</p>
         {auction && !closed && !own && !shared && (!work.buyNow || minimum < work.buyNow) && <>
-          <label htmlFor="bid-price" className="market-line"><strong>{"입찰 금액"}</strong> <small>{"최소"} {won(minimum)}</small></label>
+          <label for="bid-price" className="market-line"><strong>{"입찰 금액"}</strong> <small>{"최소"} {won(minimum)}</small></label>
           <div className="bid-stepper">
-            <Input id="bid-price" inputMode="numeric" value={amount ? Number(amount).toLocaleString('ko-KR') : ''} onChange={e => setAmount(e.target.value.replace(/\D/g, '').slice(0, 12))} />
+            <Input id="bid-price" inputmode="numeric" value={amount ? Number(amount).toLocaleString('ko-KR') : ''} onChange={e => setAmount(e.target.value.replace(/\D/g, '').slice(0, 12))} />
             <Button variant="outline" size="icon-lg" aria-label={"천 원 내리기"} disabled={Number(amount) <= minimum} onClick={() => setAmount(String(Math.max(minimum, Number(amount) - 1000)))}><Minus /></Button>
             <Button variant="outline" size="icon-lg" aria-label={"천 원 올리기"} disabled={!!work.buyNow && Number(amount) + 1000 >= work.buyNow} onClick={() => setAmount(String(Math.max(minimum, Number(amount) + 1000)))}><Plus /></Button>
           </div>
@@ -211,4 +212,4 @@ export function MarketDetail({ work, state, update, toggleLike }: ScreenProps & 
       </article>
     </div>
   </main>
-}
+})

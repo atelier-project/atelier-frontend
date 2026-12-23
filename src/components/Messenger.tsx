@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowUp, Maximize2, Minimize2, Search, Send, X } from 'lucide-react'
+import { component, view, Fragment, useEffect, useRef, useState } from '@/vue/render'
+
+import { ArrowLeft, ArrowUp, Maximize2, Minimize2, Search, Send, X } from '@lucide/vue'
 import { apiBase } from '@/services/api-base'
 import { communityRequest as request, loadMarket } from '@/services/community'
 import type { Message, Room } from '@/services/chat'
@@ -12,12 +13,12 @@ const labels = { all: '전체', direct: '일반', sale: '판매', auction: '경�
 const clock = (stamp: string) => stamp.slice(11, 16)
 const path = (id: number) => '/chat/rooms/' + id
 
-function Avatar({ room }: { room: Room }) {
+const Avatar = component(function Avatar({ room }: { room: Room }) {
   return room.avatar ? <img className="dm-avatar" src={room.avatar} alt="" /> :
     <span className="dm-avatar">{room.name.slice(0,1)}</span>
-}
+})
 
-export function Messenger({ me, state, update }: Pick<ScreenProps, 'state' | 'update'> & { me: string }) {
+export const Messenger = component(function Messenger({ me, state, update }: Pick<ScreenProps, 'state' | 'update'> & { me: string }) {
   const opening = useRef(0)
   const [open, show] = useState(false)
   const [wide, expand] = useState(false)
@@ -134,9 +135,9 @@ export function Messenger({ me, state, update }: Pick<ScreenProps, 'state' | 'up
     </div> : wide && <p className="dm-empty dm-choose">대화를 선택해주세요.</p>}
     {error && <button className="dm-error" onClick={() => { setError(''); refresh(n => n + 1) }}>{error} · 다시 시도</button>}
   </aside>
-}
+})
 
-function Thread({ room, me, item, tick, sync, close }: {close: () => void; room: Room; me: string; item?: Artwork; tick: number; sync: () => void}) {
+const Thread = component(function Thread({ room, me, item, tick, sync, close }: {close: () => void; room: Room; me: string; item?: Artwork; tick: number; sync: () => void}) {
   const [rows, setRows] = useState<Message[]>([])
   const [more, setMore] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -226,11 +227,11 @@ function Thread({ room, me, item, tick, sync, close }: {close: () => void; room:
     </div>
     {error && <p role="alert">{error}</p>}
     <form onSubmit={e => { e.preventDefault(); void submit() }}>
-      <textarea rows={1} aria-label="메시지 입력" placeholder="메시지를 입력하세요" maxLength={1000} value={draft}
-        onChange={e => setDraft(e.target.value)} readOnly={busy} onKeyDown={e => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void submit() }
+      <textarea rows={1} aria-label="메시지 입력" placeholder="메시지를 입력하세요" maxlength={1000} value={draft}
+        onChange={e => setDraft(e.target.value)} readonly={busy} onKeyDown={e => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); void submit() }
         }} />
       <button aria-label="전송" disabled={busy || !draft.trim()}><ArrowUp /></button>
     </form>
   </>
-}
+})

@@ -1,7 +1,9 @@
+import type { ComponentProps } from '@/vue/jsx-types'
+import { component, view } from '@/vue/render'
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/utils/cn"
 
-function Empty({ className, ...props }: React.ComponentProps<"div">) {
+const Empty = component(function Empty({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="empty"
@@ -12,9 +14,9 @@ function Empty({ className, ...props }: React.ComponentProps<"div">) {
       {...props}
     />
   )
-}
+})
 
-function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
+const EmptyHeader = component(function EmptyHeader({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-header"
@@ -25,7 +27,7 @@ function EmptyHeader({ className, ...props }: React.ComponentProps<"div">) {
       {...props}
     />
   )
-}
+})
 
 const emptyMediaVariants = cva(
   "mb-2 flex shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -42,11 +44,11 @@ const emptyMediaVariants = cva(
   }
 )
 
-function EmptyMedia({
+const EmptyMedia = component(function EmptyMedia({
   className,
   variant = "default",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>) {
+}: ComponentProps<"div"> & VariantProps<typeof emptyMediaVariants>) {
   return (
     <div
       data-slot="empty-icon"
@@ -55,9 +57,9 @@ function EmptyMedia({
       {...props}
     />
   )
-}
+})
 
-function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
+const EmptyTitle = component(function EmptyTitle({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-title"
@@ -65,9 +67,9 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
       {...props}
     />
   )
-}
+})
 
-function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
+const EmptyDescription = component(function EmptyDescription({ className, ...props }: ComponentProps<"p">) {
   return (
     <div
       data-slot="empty-description"
@@ -78,9 +80,9 @@ function EmptyDescription({ className, ...props }: React.ComponentProps<"p">) {
       {...props}
     />
   )
-}
+})
 
-function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
+const EmptyContent = component(function EmptyContent({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="empty-content"
@@ -91,7 +93,7 @@ function EmptyContent({ className, ...props }: React.ComponentProps<"div">) {
       {...props}
     />
   )
-}
+})
 
 export {
   Empty,

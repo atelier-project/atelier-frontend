@@ -1,6 +1,7 @@
+import { component, view, useEffect, useRef, useState } from '@/vue/render'
 import { CommunitySidebar } from '@/components/shared/CommunitySidebar'
-import { useEffect, useRef, useState } from 'react'
-import { Eye, Plus } from 'lucide-react'
+
+import { Eye, Plus } from '@lucide/vue'
 import { BrowseSort } from '@/components/shared/BrowseSort'
 import { ArtworkLikeButton } from '@/components/artwork/ArtworkLikeButton'
 import { PostGallery } from '@/components/artwork/PostGallery'
@@ -15,7 +16,7 @@ type PostSort = 'latest' | 'likes' | 'views'
 
 const sortLabels: Record<PostSort, string> = { latest: '최신순', likes: '좋아요순', views: '조회수순' }
 
-export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly: boolean; state: MockState; toggleLike: (work: Artwork) => void }) {
+export const CommunityPosts = component(function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly: boolean; state: MockState; toggleLike: (work: Artwork) => void }) {
   const [sort, setSort] = useState<PostSort>(popularOnly ? 'likes' : 'latest')
   const [query, setQuery] = useState('')
   const [multiplePhotos, setMultiplePhotos] = useState(false)
@@ -115,4 +116,4 @@ export function CommunityPosts({ state, toggleLike, popularOnly }: { popularOnly
       </div>
     </main>
   )
-}
+})

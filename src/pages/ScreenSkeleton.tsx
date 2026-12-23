@@ -1,8 +1,9 @@
+import { component, view } from '@/vue/render'
 import { FeedMasonry, FeedMasonryItem } from '@/components/feed/FeedMasonry'
 import { FeedPostSkeleton } from '@/components/feed/FeedPostSkeleton'
 import { Skeleton } from '@/components/ui/skeleton'
 
-export function ScreenSkeleton({ page }: { page?: string }) {
+export const ScreenSkeleton = component(function ScreenSkeleton({ page }: { page?: string }) {
   const collection = page === 'works' || page === 'exhibition'
   const form = page === 'login' || page === 'signup' || page === 'compose'
 
@@ -45,4 +46,4 @@ export function ScreenSkeleton({ page }: { page?: string }) {
       </div>}
     </main>
   )
-}
+})

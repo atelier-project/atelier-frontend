@@ -1,9 +1,10 @@
+import { component, view } from '@/vue/render'
 import { studios } from '@/services/catalog'
 import type { MockState } from '@/types/mock-state'
 
-export function CommunitySidebar({ state, popularOnly }: { state: MockState; popularOnly?: boolean }) {
+export const CommunitySidebar = component(function CommunitySidebar({ state, popularOnly }: { state: MockState; popularOnly?: boolean }) {
   const userId = state.userId
-  const joinedStudios = userId ? studios.filter((studio) => (state.joined[studio.id] ?? []).includes(userId)) : []
+  const joinedStudios = userId ? (state.studios ?? studios).filter((studio) => (state.joined[studio.id] ?? []).includes(userId)) : []
 
   return (
     <aside className="community-posts-sidebar" aria-label="커뮤니티 탐색">
@@ -23,4 +24,4 @@ export function CommunitySidebar({ state, popularOnly }: { state: MockState; pop
       </nav>
     </aside>
   )
-}
+})

@@ -3,8 +3,8 @@ Atelier - 예술 작품 커뮤니티·매매 서비스 프론트엔드
 
 ## 개발 환경
 
-Node.js 26과 npm 12.2.2를 사용합니다. React 19, TypeScript 6, Vite 8,
-Tailwind CSS 4로 구성한 클라이언트 렌더링 SPA입니다.
+Node.js 26과 npm 12.2.2를 사용합니다. Vue 3, TypeScript 6, Vite 8,
+Tailwind CSS 4로 구성한 클라이언트 렌더링 SPA입니다. 화면은 Vue TSX와 단일 파일 컴포넌트(.vue)로 구성되며 기존 해시 URL을 사용합니다.
 설치된 npm 버전이 다르면 `npm install --global npm@12.2.2`로 맞춥니다.
 
 ```sh
@@ -21,10 +21,10 @@ npm run dev
 | `npm run build` | 타입 검사 및 프로덕션 번들 생성 |
 | `npm run preview` | 빌드 결과 로컬 확인 |
 
-앱 진입점은 `src/main.tsx`이고 Tailwind 테마 토큰은
+앱 진입점은 `src/main.ts`이고 Tailwind 테마 토큰은
 `src/assets/index.css`에서 관리합니다. 초기 화면 구동에 필요한 환경변수는 없습니다.
 
-공통 UI는 `src/components/ui/`의 shadcn/ui 컴포넌트를 사용합니다.
+공통 UI는 `src/components/ui/`의 Reka UI와 Tailwind CSS 기반 컴포넌트를 사용합니다.
 기본 텍스트와 주요 버튼에는 `src/assets/index.css`의 `#1B1B1B` 토큰을 적용합니다.
 헤더와 푸터의 로고는 `public/brand/atelier-logo.png`에서 불러옵니다.
 

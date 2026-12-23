@@ -1,7 +1,8 @@
+import { component, view } from '@/vue/render'
 import { LoadingImage } from '@/components/shared/LoadingImage'
 import type { MockState } from '@/types/mock-state'
 
-export function ContestEntries({ state, limit }: { state: MockState; limit?: number }) {
+export const ContestEntries = component(function ContestEntries({ state, limit }: { state: MockState; limit?: number }) {
   const ids = new Set((state.submissions.contest ?? []).map((entry) => entry.workId))
   const works = state.works.filter((work) => ids.has(work.id)).slice(0, limit)
 
@@ -23,4 +24,4 @@ export function ContestEntries({ state, limit }: { state: MockState; limit?: num
       ))}
     </div>
   )
-}
+})

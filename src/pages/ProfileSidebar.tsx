@@ -1,10 +1,11 @@
+import { component, view, Fragment, useRef, useState } from '@/vue/render'
 import { startChat, canChat } from '@/services/chat'
-import { Globe, LogOut, Pencil, Plus } from 'lucide-react'
+import { Globe, LogOut, Pencil, Plus } from '@lucide/vue'
 import {
-  FaArtstation, FaBehance, FaBluesky, FaDribbble, FaFacebook, FaGithub, FaInstagram,
-  FaLinkedin, FaPinterest, FaThreads, FaTiktok, FaXTwitter, FaYoutube,
-} from 'react-icons/fa6'
-import { useRef, useState } from 'react'
+  faArtstation, faBehance, faBluesky, faDribbble, faFacebook, faGithub, faInstagram,
+  faLinkedin, faPinterest, faThreads, faTiktok, faXTwitter, faYoutube,
+} from '@fortawesome/free-brands-svg-icons'
+
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -32,34 +33,36 @@ function socialUrl(value: string) {
 }
 
 const platforms = [
-  ['instagram.com', 'Instagram', FaInstagram],
-  ['x.com', 'X', FaXTwitter],
-  ['twitter.com', 'X', FaXTwitter],
-  ['youtube.com', 'YouTube', FaYoutube],
-  ['youtu.be', 'YouTube', FaYoutube],
-  ['pinterest.com', 'Pinterest', FaPinterest],
-  ['pin.it', 'Pinterest', FaPinterest],
-  ['behance.net', 'Behance', FaBehance],
-  ['artstation.com', 'ArtStation', FaArtstation],
-  ['dribbble.com', 'Dribbble', FaDribbble],
-  ['github.com', 'GitHub', FaGithub],
-  ['threads.net', 'Threads', FaThreads],
-  ['threads.com', 'Threads', FaThreads],
-  ['facebook.com', 'Facebook', FaFacebook],
-  ['tiktok.com', 'TikTok', FaTiktok],
-  ['linkedin.com', 'LinkedIn', FaLinkedin],
-  ['bsky.app', 'Bluesky', FaBluesky],
+  ['instagram.com', 'Instagram', faInstagram],
+  ['x.com', 'X', faXTwitter],
+  ['twitter.com', 'X', faXTwitter],
+  ['youtube.com', 'YouTube', faYoutube],
+  ['youtu.be', 'YouTube', faYoutube],
+  ['pinterest.com', 'Pinterest', faPinterest],
+  ['pin.it', 'Pinterest', faPinterest],
+  ['behance.net', 'Behance', faBehance],
+  ['artstation.com', 'ArtStation', faArtstation],
+  ['dribbble.com', 'Dribbble', faDribbble],
+  ['github.com', 'GitHub', faGithub],
+  ['threads.net', 'Threads', faThreads],
+  ['threads.com', 'Threads', faThreads],
+  ['facebook.com', 'Facebook', faFacebook],
+  ['tiktok.com', 'TikTok', faTiktok],
+  ['linkedin.com', 'LinkedIn', faLinkedin],
+  ['bsky.app', 'Bluesky', faBluesky],
 ] as const
 
-function SocialBrand({ url }: { url: URL }) {
+const SocialBrand = component(function SocialBrand({ url }: { url: URL }) {
   const host = url.hostname.replace(/^www\./, '')
   const platform = platforms.find(([domain]) => host === domain || host.endsWith('.' + domain))
-  const Icon = platform?.[2] ?? Globe
+  const icon = platform?.[2].icon
   return <span className="inline-flex items-center gap-2">
-    <Icon size={19} aria-hidden="true" className="shrink-0" />
+    {icon ? <svg width={19} height={19} viewBox={`0 0 ${icon[0]} ${icon[1]}`} fill="currentColor" aria-hidden="true" className="shrink-0">
+      {[icon[4]].flat().map(path => <path key={path} d={path} />)}
+    </svg> : <Globe size={19} aria-hidden="true" className="shrink-0" />}
     <span className="break-all">{platform?.[1] ?? host}</span>
   </span>
-}
+})
 
 type Props = Pick<ScreenProps, 'state' | 'update'> & {
   member: Member
@@ -69,7 +72,7 @@ type Props = Pick<ScreenProps, 'state' | 'update'> & {
   bidStatus?: 'loading' | 'error'
 }
 
-export function ProfileSidebar({ member, works, state, update, onLogout, bidWorkIds, bidStatus }: Props) {
+export const ProfileSidebar = component(function ProfileSidebar({ member, works, state, update, onLogout, bidWorkIds, bidStatus }: Props) {
   const own = member.id === state.userId
   const profile = state.profiles?.[member.id] ?? {
     headline: member.bio, about: '', medium: '', region: '', sns: '',
@@ -159,7 +162,7 @@ export function ProfileSidebar({ member, works, state, update, onLogout, bidWork
           {fields.map(([key, label, placeholder, maxLength]) => {
             const Control = key === 'about' ? Textarea : Input
             return <label key={key} className="grid gap-2 text-sm font-medium">{label}
-              <Control placeholder={placeholder} maxLength={maxLength} value={draft[key]}
+              <Control placeholder={placeholder} maxlength={maxLength} value={draft[key]}
                 onChange={e => setDraft({ ...draft, [key]: e.target.value })} />
               {key === 'sns' && preview && <SocialBrand url={preview} />}
               {key === 'sns' && draft.sns.trim() && !preview &&
@@ -174,4 +177,4 @@ export function ProfileSidebar({ member, works, state, update, onLogout, bidWork
       </DialogContent>
     </Dialog>}
   </aside>
-}
+})

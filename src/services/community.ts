@@ -1,6 +1,6 @@
 import type { Artwork, Member } from '@/types/artwork'
-import type { MockChange, MockState } from '@/types/mock-state'
-import { initialWorks, studios, prompts, exhibitions } from './catalog'
+import type { MockChange, MockState, StudioInfo } from '@/types/mock-state'
+import { initialWorks, prompts, exhibitions } from './catalog'
 import { apiBase } from './api-base'
 
 type Author = Pick<Member, 'id' | 'name' | 'avatarUrl'>
@@ -102,10 +102,15 @@ export async function savePost(work: Artwork | undefined, title: string, descrip
 }
 
 export async function loadGalleries(signal: AbortSignal): Promise<MockChange> {
+  type StudioRow = Omit<StudioInfo, 'works' | 'detailImage'> & {
+    detailImage?: string | null
+    joined: boolean
+  }
   const galleries: Record<string, string[]> = {}
   const submissions: MockState['submissions'] = {}
+  const rooms = await communityRequest<StudioRow[]>('/studios', 'GET', undefined, signal)
   const sections = [
-    ...studios.map(({ id }) => ({ id, path: '/studios/' + id + '/works' })),
+    ...rooms.map(({ id }) => ({ id, path: '/studios/' + encodeURIComponent(id) + '/works' })),
     ...exhibitions.map(({ id }) => ({ id, path: '/exhibitions/' + id + '/works' })),
     ...prompts.map(({ id }) => ({ id, path: '/contests/' + id + '/entries' })),
   ]
@@ -115,9 +120,15 @@ export async function loadGalleries(signal: AbortSignal): Promise<MockChange> {
       submissions[id] = works.map(work => ({ workId: work.id, authorId: work.authorId }))
     } else galleries[id] = works.map(work => work.id)
   }))
-  const rooms = await communityRequest<{ id: string; members: number; joined: boolean }[]>('/studios', 'GET', undefined, signal)
+  const coverUrl = (path: string) => path.startsWith('/studio-covers/') ? apiBase + path : path
   return state => ({
     ...state, galleries, submissions: { ...state.submissions, ...submissions },
+    studios: rooms.map(({ id, name, region, description, image, detailImage, meeting, members }) => ({
+      id, name, region, description, meeting, members,
+      image: coverUrl(image),
+      detailImage: detailImage ? coverUrl(detailImage) : undefined,
+      works: galleries[id] ?? [],
+    })),
     studioCounts: Object.fromEntries(rooms.map(room => [room.id, room.members - Number(room.joined)])),
     joined: Object.fromEntries(rooms.map(room => [room.id, room.joined && state.userId ? [state.userId] : []])),
   })

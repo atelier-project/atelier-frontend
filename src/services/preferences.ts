@@ -1,8 +1,7 @@
-import { useSyncExternalStore } from 'react'
+import { shallowRef } from 'vue'
 
 type Preferences = { dark: boolean; paint: boolean }
 const key = 'atelier-preferences-v1'
-const listeners = new Set<() => void>()
 
 function readPreferences(): Preferences {
   try {
@@ -13,24 +12,18 @@ function readPreferences(): Preferences {
   }
 }
 
-let preferences = readPreferences()
+const preferences = shallowRef(readPreferences())
 function apply() {
-  document.documentElement.classList.toggle('dark', preferences.dark)
+  document.documentElement.classList.toggle('dark', preferences.value.dark)
 }
 apply()
 
 export function setPreference<K extends keyof Preferences>(keyName: K, value: Preferences[K]) {
-  preferences = { ...preferences, [keyName]: value }
+  preferences.value = { ...preferences.value, [keyName]: value }
   apply()
-  try { localStorage.setItem(key, JSON.stringify(preferences)) } catch { /* Use in-memory settings. */ }
-  listeners.forEach(notify => notify())
-}
-
-function subscribe(notify: () => void) {
-  listeners.add(notify)
-  return () => { listeners.delete(notify) }
+  try { localStorage.setItem(key, JSON.stringify(preferences.value)) } catch { /* Use in-memory settings. */ }
 }
 
 export function usePreferences() {
-  return useSyncExternalStore(subscribe, () => preferences)
+  return preferences.value
 }

@@ -1,7 +1,8 @@
-import * as React from "react"
+import { component, view } from '@/vue/render'
+import type { ComponentProps } from '@/vue/jsx-types'
 import { cn } from "@/utils/cn"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+const Input = component(function Input({ className, type, ...props }: ComponentProps<"input">) {
   return (
     <input
       type={type}
@@ -14,6 +15,6 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       {...props}
     />
   )
-}
+})
 
 export { Input }

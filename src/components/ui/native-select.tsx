@@ -1,12 +1,13 @@
-import * as React from "react"
+import { component, view } from '@/vue/render'
+import type { ComponentProps } from '@/vue/jsx-types'
 import { cn } from "@/utils/cn"
-import { ChevronDownIcon } from "lucide-react"
+import { ChevronDownIcon } from '@lucide/vue'
 
-function NativeSelect({
+const NativeSelect = component(function NativeSelect({
   className,
   size = "default",
   ...props
-}: Omit<React.ComponentProps<"select">, "size"> & { size?: "sm" | "default" }) {
+}: Omit<ComponentProps<"select">, "size"> & { size?: "sm" | "default" }) {
   return (
     <div
       className="group/native-select relative w-fit has-[select:disabled]:opacity-50"
@@ -29,12 +30,12 @@ function NativeSelect({
       />
     </div>
   )
-}
+})
 
-function NativeSelectOption({
+const NativeSelectOption = component(function NativeSelectOption({
   className,
   ...props
-}: React.ComponentProps<"option">) {
+}: ComponentProps<"option">) {
   return (
     <option
       data-slot="native-select-option"
@@ -42,12 +43,12 @@ function NativeSelectOption({
       {...props}
     />
   )
-}
+})
 
-function NativeSelectOptGroup({
+const NativeSelectOptGroup = component(function NativeSelectOptGroup({
   className,
   ...props
-}: React.ComponentProps<"optgroup">) {
+}: ComponentProps<"optgroup">) {
   return (
     <optgroup
       data-slot="native-select-optgroup"
@@ -55,6 +56,6 @@ function NativeSelectOptGroup({
       {...props}
     />
   )
-}
+})
 
 export { NativeSelect, NativeSelectOptGroup, NativeSelectOption }

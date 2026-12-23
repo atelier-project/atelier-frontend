@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { component, view, useId } from '@/vue/render'
+
 
 import type { PaintLayer } from './usePaint'
 
@@ -10,14 +11,14 @@ const positions = [
   { left: '68%', angle: 315 },
 ]
 
-export function PaintLayers({ layers }: { layers: PaintLayer[] }) {
+export const PaintLayers = component(function PaintLayers({ layers }: { layers: PaintLayer[] }) {
   const prefix = useId()
   return layers.map(({ id, color }) => {
     const { left, angle } = positions[id % positions.length]
     return <svg key={id} aria-hidden="true" className="paint-splash" viewBox="0 0 100 100"
       style={{ left, color }}>
       <defs>
-        <filter id={`wash-${prefix}-${id}`} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+        <filter id={`wash-${prefix}-${id}`} x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="4" seed={id + 1} result="grain" />
           <feDisplacementMap in="SourceGraphic" in2="grain" scale="19" xChannelSelector="R" yChannelSelector="G" result="edge" />
           <feComposite in="edge" in2="grain" operator="in" result="pigment" />
@@ -31,4 +32,4 @@ export function PaintLayers({ layers }: { layers: PaintLayer[] }) {
       </g>
     </svg>
   })
-}
+})

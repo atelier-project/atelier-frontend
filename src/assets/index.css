@@ -368,7 +368,8 @@ button.feature-tile { cursor: pointer; }
 .studio-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 278px), 340px)); gap: 10px; }
 .studio-preview { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: start; gap: 11px; padding: 10px; border: 1px solid light-dark(#e7e7e5, #46464c); border-radius: 12px; }
 .studio-preview-copy > span { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
-.studio-preview-copy p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: 5px; padding: 5px 7px; border-radius: 5px; background: light-dark(#f4f4f3, #303136); }
+.studio-preview-copy p { margin-top: 5px; padding: 5px 7px; border-radius: 5px; background: light-dark(#f4f4f3, #303136); }
+.studio-preview-copy p > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .studio-preview-image { aspect-ratio: 1; border-radius: 7px; overflow: hidden; }
 .artist-strip, .contest-strip { overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
 .contest-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(166px, calc((100% - 36px) / 4)), 1fr)); gap: 12px; margin-top: 8px; }

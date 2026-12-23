@@ -1,15 +1,17 @@
+import { component, view, Fragment, useEffect, useState } from '@/vue/render'
 import { canChat } from '@/services/chat'
 import { ProfileSidebar } from './ProfileSidebar'
-import { Copy, Grid3X3, Heart, Images, MessageCircle, ReceiptText } from 'lucide-react'
+import { Copy, Grid3X3, Heart, Images, MessageCircle, ReceiptText } from '@lucide/vue'
 import { ArtworkLikeButton } from '@/components/artwork/ArtworkLikeButton'
 import type { Artwork } from '@/types/artwork'
+import type { StudioInfo } from '@/types/mock-state'
 import '@/assets/profile.css'
 import { Button } from "@/components/ui/button"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Label } from "@/components/ui/label"
 import { Card } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
-import { useEffect, useState } from 'react'
+
 import { LoadingImage } from '@/components/shared/LoadingImage'
 import { ContestEntries } from '@/components/contest/ContestEntries'
 import { exhibitions, prompts, studios } from '@/services/catalog'
@@ -23,7 +25,7 @@ import { DetailLayout } from '@/components/shared/DetailLayout'
 import { EmptyMessage } from '@/components/shared/EmptyMessage'
 import { authHref } from '@/utils/auth-navigation'
 
-export function Exhibition({ id, ...props }: ScreenProps & { id: string }) {
+export const Exhibition = component(function Exhibition({ id, ...props }: ScreenProps & { id: string }) {
   const item = exhibitions.find((exhibition) => exhibition.id === id)
   if (!item) return <DetailLayout title="전시를 찾을 수 없습니다" />
   return <DetailLayout title={item.title} description={item.description} titleClassName="type-exhibition">
@@ -34,11 +36,11 @@ export function Exhibition({ id, ...props }: ScreenProps & { id: string }) {
       <WorkGrid {...props} works={props.state.works.filter((work) => (props.state.galleries?.[id] ?? item.works).includes(work.id))} />
     </section>
   </DetailLayout>
-}
+})
 
 const studioTabs = ['소개', '모임', '공동 갤러리', '채팅'] as const
 
-export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
+export const Studio = component(function Studio({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
   const [tab, setTab] = useState<(typeof studioTabs)[number]>('소개')
   const [error, setError] = useState('')
   const [chat, setChat] = useState<{ id: string; name: string; text: string }[]>([])
@@ -52,7 +54,7 @@ export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: st
       .then(setChat).catch(() => { if (!controller.signal.aborted) setError('대화를 불러오지 못했습니다.') })
     return () => controller.abort()
   }, [id, isMember, remote, tab, revision, state.userId])
-  const studio = studios.find((item) => item.id === id)
+  const studio: StudioInfo | undefined = (state.studios ?? studios).find((item) => item.id === id)
   if (!studio) return <DetailLayout title="작업실을 찾을 수 없습니다" />
   const userId = state.userId
   const joinedMembers = state.joined[id] ?? []
@@ -78,7 +80,7 @@ export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: st
     } catch { setError('메시지를 보내지 못했습니다.') }
   }
   return <DetailLayout title={studio.name} description={studio.description}>
-    <div className="detail-banner"><LoadingImage src={galleryCover(state, studio.id, studio.image)} alt="" /></div>
+    <div className="detail-banner"><LoadingImage src={studio.detailImage ?? studio.image} alt="" /></div>
     <div className="actions studio-actions">
       <p>멤버 {(state.studioCounts?.[studio.id] ?? studio.members) + joinedMembers.length}명</p>
       {userId ?
@@ -103,9 +105,9 @@ export function Studio({ id, state, update, toggleLike }: ScreenProps & { id: st
       </TabsContent>
     </Tabs>
   </DetailLayout>
-}
+})
 
-export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
+export const Prompt = component(function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: string }) {
   const [note, setNote] = useState('')
   const prompt = prompts.find((item) => item.id === id)
   if (!prompt) return <DetailLayout title="그림 주제를 찾을 수 없습니다" />
@@ -143,7 +145,7 @@ export function Prompt({ id, state, update, toggleLike }: ScreenProps & { id: st
         : <WorkGrid state={state} update={update} toggleLike={toggleLike} works={state.works.filter((work) => submissions.some((entry) => entry.workId === work.id))} />}
     </section>
   </DetailLayout>
-}
+})
 
 const profileTabs = [
   ['', '내 작품', Grid3X3],
@@ -152,7 +154,7 @@ const profileTabs = [
   ['trades', '거래 내역', ReceiptText],
 ] as const
 
-function ProfileGallery({ works, state, toggleLike, empty }: Pick<ScreenProps, 'state' | 'toggleLike'> & { works: Artwork[]; empty: string }) {
+const ProfileGallery = component(function ProfileGallery({ works, state, toggleLike, empty }: Pick<ScreenProps, 'state' | 'toggleLike'> & { works: Artwork[]; empty: string }) {
   if (!works.length) return <div className="profile-empty"><Images size={36} strokeWidth={1.3} />{empty}</div>
   return <div className="profile-gallery">
     {works.map(work => {
@@ -171,9 +173,9 @@ function ProfileGallery({ works, state, toggleLike, empty }: Pick<ScreenProps, '
       </article>
     })}
   </div>
-}
+})
 
-export function Profile({ id, tab, state, update, toggleLike, onLogout }: ScreenProps & { id: string; tab?: string; onLogout: () => void }) {
+export const Profile = component(function Profile({ id, tab, state, update, toggleLike, onLogout }: ScreenProps & { id: string; tab?: string; onLogout: () => void }) {
   const [activity, setActivity] = useState<{ postId: string; amount: number; createdAt: string; kind: string }[]>()
   const [activityFailed, setActivityFailed] = useState(false)
   const remoteActivity = state.userId === id && canChat(id)
@@ -284,4 +286,4 @@ export function Profile({ id, tab, state, update, toggleLike, onLogout }: Screen
       </section>
     </div>
   </main>
-}
+})

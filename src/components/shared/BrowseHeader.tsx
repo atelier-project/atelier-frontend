@@ -1,15 +1,16 @@
-import { useRef, type ReactNode } from 'react'
-import { Search, X } from 'lucide-react'
+import { component, view, useRef } from '@/vue/render'
+import type { VNodeChild } from 'vue'
+import { Search, X } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
-export function BrowseHeader({ title, placeholder, query, onQueryChange, action, children }: {
+export const BrowseHeader = component(function BrowseHeader({ title, placeholder, query, onQueryChange, action, children }: {
   title: string
   placeholder: string
   query: string
   onQueryChange: (value: string) => void
-  action?: ReactNode
-  children: ReactNode
+  action?: VNodeChild
+  children: VNodeChild
 }) {
   const input = useRef<HTMLInputElement>(null)
 
@@ -32,4 +33,4 @@ export function BrowseHeader({ title, placeholder, query, onQueryChange, action,
       <div className="browse-toolbar">{children}</div>
     </header>
   )
-}
+})

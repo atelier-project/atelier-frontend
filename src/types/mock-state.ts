@@ -17,8 +17,21 @@ export interface ProfileDetails {
   sns: string
 }
 
+export interface StudioInfo {
+  id: string
+  name: string
+  region: string
+  description: string
+  image: string
+  detailImage?: string
+  meeting: string
+  members: number
+  works: string[]
+}
+
 export interface MockState {
   profiles?: Record<string, ProfileDetails>
+  studios?: StudioInfo[]
   studioCounts?: Record<string, number>
   galleries?: Record<string, string[]>
   authVersion: number

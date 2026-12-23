@@ -1,8 +1,8 @@
-import { galleryCover } from '@/services/community'
+import { component, view, Fragment, useCallback, useEffect, useRef, useState } from '@/vue/render'
 import { Button } from "@/components/ui/button"
-import { Award, ChevronRight, MapPin, MessageCircle, MessagesSquare, Paintbrush, Users } from "lucide-react"
+import { Award, ChevronRight, MapPin, MessageCircle, MessagesSquare, Paintbrush, Users } from '@lucide/vue'
 import { PaintHeart } from '@/components/artwork/PaintHeart'
-import { useCallback, useEffect, useRef, useState } from 'react'
+
 import { art, artworkPhotoRatio, backgrounds, categories, studios } from '@/services/catalog'
 import { won } from '@/utils/format'
 import { ContestEntries } from '@/components/contest/ContestEntries'
@@ -13,7 +13,7 @@ import { FeedPostSkeleton } from '@/components/feed/FeedPostSkeleton'
 import type { Artwork } from '@/types/artwork'
 import type { MockState } from '@/types/mock-state'
 
-function ArtisticBackground() {
+const ArtisticBackground = component(function ArtisticBackground() {
   const [slide, setSlide] = useState({ current: 0, previous: -1 })
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -29,7 +29,7 @@ function ArtisticBackground() {
     <section className="artistic-hero" aria-label="Artistic Background">
       {backgrounds.map(([name], index) => (
         <div key={name} className="artistic-hero-image" data-slide={index === slide.current ? 'current' : index === slide.previous ? 'previous' : undefined}>
-          <LoadingImage src={art(name)} alt="" fetchPriority={index === 0 ? 'high' : 'low'} />
+          <LoadingImage src={art(name)} alt="" fetchpriority={index === 0 ? 'high' : 'low'} />
         </div>
       ))}
       <div className="wrap">
@@ -44,7 +44,7 @@ function ArtisticBackground() {
       </div>
     </section>
   )
-}
+})
 
 const feedFilters = ['all', 'community', 'sale'] as const
 type FeedFilter = (typeof feedFilters)[number]
@@ -59,27 +59,27 @@ const homeSections = {
 
 type HomeSection = keyof typeof homeSections
 
-function StudioHighlights({ state }: { state: MockState }) {
+const StudioHighlights = component(function StudioHighlights({ state }: { state: MockState }) {
   return (
     <>
       <p className="studio-intro">함께 그림을 그리고 서로의 작업을 나누는 모임이에요.</p>
       <div className="studio-strip">
-        {studios.map((studio) => (
+        {(state.studios ?? studios).map((studio) => (
           <a key={studio.id} className="studio-preview" href={'#/studio/' + studio.id}>
-            <div className="studio-preview-image"><LoadingImage src={galleryCover(state, studio.id, studio.image)} alt="" loading="lazy" /></div>
+            <div className="studio-preview-image"><LoadingImage src={studio.image} alt="" loading="lazy" /></div>
             <div className="studio-preview-copy">
               <span><MapPin size={13} aria-hidden="true" /> {studio.region} · 멤버 {(state.studioCounts?.[studio.id] ?? studio.members) + (state.joined[studio.id]?.length ?? 0)}명</span>
               <h3>{studio.name}</h3>
-              <p>{studio.description}</p>
+              <p><span>{studio.description}</span></p>
             </div>
           </a>
         ))}
       </div>
     </>
   )
-}
+})
 
-function HomeHighlights({ state, section }: { state: MockState; section: HomeSection }) {
+const HomeHighlights = component(function HomeHighlights({ state, section }: { state: MockState; section: HomeSection }) {
   if (section === 'community') return null
   const isExcellent = section === 'excellent'
   const allHref = section === 'studios' ? '#/studios' : '#/prompt/contest'
@@ -97,9 +97,9 @@ function HomeHighlights({ state, section }: { state: MockState; section: HomeSec
       {isExcellent && <RankedExhibition state={state} />}
     </section>
   )
-}
+})
 
-function FeaturedArtists({ state }: { state: MockState }) {
+const FeaturedArtists = component(function FeaturedArtists({ state }: { state: MockState }) {
   const artists = state.members.flatMap((member) => {
     const works = state.works.filter((work) => work.authorId === member.id && work.images.length > 0)
     return works.length ? [{ member, previewWorks: works.slice(0, 3), workCount: works.length }] : []
@@ -130,9 +130,9 @@ function FeaturedArtists({ state }: { state: MockState }) {
       </div>
     </section>
   )
-}
+})
 
-function FeedPost({ work, state, onLike }: { work: Artwork; state: MockState; onLike: () => void }) {
+const FeedPost = component(function FeedPost({ work, state, onLike }: { work: Artwork; state: MockState; onLike: () => void }) {
   const href = '#/artwork/' + work.id
   const author = state.members.find((member) => member.id === work.authorId)
   const likes = state.likes[work.id] ?? []
@@ -170,9 +170,9 @@ function FeedPost({ work, state, onLike }: { work: Artwork; state: MockState; on
       </div>
     </article>
   )
-}
+})
 
-function HomeFeed({ state, initialFilter, toggleLike }: {
+const HomeFeed = component(function HomeFeed({ state, initialFilter, toggleLike }: {
   state: MockState
   initialFilter: FeedFilter
   toggleLike: (work: Artwork) => void
@@ -250,9 +250,9 @@ function HomeFeed({ state, initialFilter, toggleLike }: {
       </div>
     </section>
   )
-}
+})
 
-export function Home({ state, anchor, toggleLike }: { state: MockState; anchor: string; toggleLike: (work: Artwork) => void }) {
+export const Home = component(function Home({ state, anchor, toggleLike }: { state: MockState; anchor: string; toggleLike: (work: Artwork) => void }) {
   const [selection, setSelection] = useState<{ anchor: string; section: HomeSection }>()
   const [feedJump, setFeedJump] = useState(0)
   const section = selection?.anchor === anchor ? selection.section
@@ -294,4 +294,4 @@ export function Home({ state, anchor, toggleLike }: { state: MockState; anchor: 
       <HomeFeed key={anchor + ':' + feedJump} state={state} initialFilter={section === 'community' ? 'community' : 'all'} toggleLike={toggleLike} />
     </main>
   )
-}
+})

@@ -1,13 +1,12 @@
-"use client"
-
-import * as React from "react"
+import { component, view } from '@/vue/render'
+import type { ComponentProps } from '@/vue/jsx-types'
 import { cn } from "@/utils/cn"
-import { Label as LabelPrimitive } from "radix-ui"
+import { Label as LabelPrimitive } from '@/vue/primitives'
 
-function Label({
+const Label = component(function Label({
   className,
   ...props
-}: React.ComponentProps<typeof LabelPrimitive.Root>) {
+}: ComponentProps<typeof LabelPrimitive.Root>) {
   return (
     <LabelPrimitive.Root
       data-slot="label"
@@ -18,6 +17,6 @@ function Label({
       {...props}
     />
   )
-}
+})
 
 export { Label }
