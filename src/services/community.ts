@@ -130,7 +130,7 @@ export function galleryCover(state: MockState, id: string, fallback: string) {
 
 type MarketEntry = {
   post: Post
-  listing: { kind: 'sale' | 'auction'; price: number; endsAt: string | null; buyNow: number | null }
+  listing: { kind: 'sale' | 'auction'; price: number; endsAt: string | null; buyNow: number | null; amount: number | null; done: boolean; dimensions?: string; itemCondition?: string; delivery?: string; place?: string }
 }
 
 export async function loadMarket(signal: AbortSignal): Promise<MockChange> {
@@ -143,13 +143,14 @@ export async function loadMarket(signal: AbortSignal): Promise<MockChange> {
   return state => {
     const listings = entries.map(({ post, listing }): Artwork => {
       const id = 'market-' + post.id
-      const recent = state.transactions.find(item => item.workId === id)
-      const cached = state.works.find(work => work.id === id)
       return {
         ...post, id, marketSeed: true, type: listing.kind,
         startingPrice: listing.kind === 'auction' ? listing.price : undefined,
-        price: cached?.price ?? (listing.kind === 'auction' ? recent?.price : undefined) ?? listing.price,
-        closed: cached?.closed ?? (listing.kind === 'auction' && recent?.type === '구매 요청'),
+        price: listing.amount ?? listing.price,
+        dimensions: listing.dimensions, condition: listing.itemCondition, delivery: listing.delivery, location: listing.place,
+        reserved: listing.kind === 'sale' && !!listing.amount && !listing.done,
+        sold: listing.done,
+        closed: listing.done || (!!listing.buyNow && listing.amount === listing.buyNow),
         endsAt: listing.endsAt ? listing.endsAt + '+09:00' : undefined,
         buyNow: listing.buyNow ?? undefined,
       }

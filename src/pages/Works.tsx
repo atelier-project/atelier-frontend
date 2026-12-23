@@ -34,7 +34,7 @@ export function Works({ state, filter, toggleLike }: {
   const search = query.trim().normalize().toLowerCase()
   const authors = new Map(state.members.map(({ id, name }) => [id, name]))
   const works = state.works.filter((work) => (filter === 'all' || work.type === filter)
-    && (!available || (!work.closed && (!work.endsAt || Date.parse(work.endsAt) > now)))
+    && (!available || (!work.closed && !work.reserved && (!work.endsAt || Date.parse(work.endsAt) > now)))
     && `${work.title} ${authors.get(work.authorId) ?? ''}`.normalize().toLowerCase().includes(search))
 
   if (market) works.sort((a, b) => {

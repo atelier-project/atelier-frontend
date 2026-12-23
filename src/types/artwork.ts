@@ -4,6 +4,8 @@ export interface Artwork {
   id: string
   authorId: string
   remote?: boolean
+  reserved?: boolean
+  sold?: boolean
   marketSeed?: boolean
   genre?: string
   imageIds?: string[]
