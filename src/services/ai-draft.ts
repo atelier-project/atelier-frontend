@@ -3,6 +3,7 @@ import { readArtworkImage, isStoredArtworkImage } from './artwork-images'
 import type { ArtworkType } from '@/types/artwork'
 
 export type AiDraft = { title: string; description: string }
+type ArtworkDetails = { dimensions?: string; condition?: string; delivery?: string }
 
 async function resizePhoto(source: string, file: File | undefined, signal: AbortSignal): Promise<Blob> {
   let original: Blob | undefined = file
@@ -32,9 +33,13 @@ async function resizePhoto(source: string, file: File | undefined, signal: Abort
   }
 }
 
-export async function suggestDraft(kind: ArtworkType, source: string, file: File | undefined, signal: AbortSignal): Promise<AiDraft> {
+export async function suggestDraft(kind: ArtworkType, source: string, file: File | undefined, signal: AbortSignal,
+  details: ArtworkDetails = {}): Promise<AiDraft> {
   const body = new FormData()
   body.set('kind', kind)
+  for (const [field, value] of Object.entries(details)) {
+    if (value?.trim()) body.set(field, value.trim())
+  }
   body.set('image', await resizePhoto(source, file, signal), 'draft.jpg')
   const response = await fetch(apiBase + '/posts/ai-draft', { method: 'POST', credentials: 'include', body, signal })
   if (response.status === 401) throw new Error('로그인한 뒤 AI 초안을 만들 수 있어요.')

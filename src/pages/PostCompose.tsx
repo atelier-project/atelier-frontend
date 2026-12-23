@@ -81,14 +81,20 @@ export const PostCompose = component(function PostCompose({ work, state, update,
 
   useEffect(() => () => draftRequest.current?.abort(), [])
 
-  async function generateDraft() {
+  async function generateDraft(form: HTMLFormElement | null) {
     if (!selected || draftRequest.current || saving) return
     const controller = new AbortController()
     draftRequest.current = controller
     setDraftBusy(true)
     setDraftError('')
     try {
-      const result = await suggestDraft(kind, selected.source, selected.file, controller.signal)
+      const fields = market && form ? new FormData(form) : undefined
+      const details = fields ? {
+        dimensions: String(fields.get('dimensions') ?? ''),
+        condition: String(fields.get('condition') ?? ''),
+        delivery,
+      } : undefined
+      const result = await suggestDraft(kind, selected.source, selected.file, controller.signal, details)
       if (!controller.signal.aborted) setDraft(result)
     } catch (error) {
       if (!controller.signal.aborted) setDraftError(error instanceof Error ? error.message : 'AI 초안을 만들지 못했어요.')
@@ -238,10 +244,13 @@ export const PostCompose = component(function PostCompose({ work, state, update,
           <section className="post-compose-fields" aria-labelledby="post-info-heading">
             <div className="post-compose-section-heading"><h2 id="post-info-heading">{market ? "작품 정보" : "게시글"}</h2></div>
             <div className="stack">
-              <Button type="button" variant="outline" disabled={!selected || draftBusy} onClick={() => void generateDraft()}>
+              <Button type="button" variant="outline" disabled={!selected || draftBusy}
+                onClick={event => void generateDraft(event.currentTarget.form)}>
                 <Sparkles /> {draftBusy ? 'AI 초안 만드는 중…' : 'AI 초안 만들기'}
               </Button>
-              <p className="muted">{selected ? '초안을 만들면 선택한 사진 한 장을 GMS로 보내요.' : '작품 사진을 추가하면 AI 초안을 만들 수 있어요.'}</p>
+              <p className="muted">{selected
+                ? market ? '선택한 사진과 작품 크기, 상태, 거래 방식을 GMS에 보내 초안을 만들어요.' : '초안을 만들면 선택한 사진 한 장을 GMS로 보내요.'
+                : '작품 사진을 추가하면 AI 초안을 만들 수 있어요.'}</p>
               {draftBusy && <p role="status" className="sr-only">AI 초안을 만드는 중입니다.</p>}
               {draftError && <Alert variant="destructive" role="alert"><AlertDescription>{draftError}</AlertDescription></Alert>}
             </div>
