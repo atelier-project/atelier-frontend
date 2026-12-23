@@ -174,14 +174,17 @@ function ProfileGallery({ works, state, toggleLike, empty }: Pick<ScreenProps, '
 }
 
 export function Profile({ id, tab, state, update, toggleLike, onLogout }: ScreenProps & { id: string; tab?: string; onLogout: () => void }) {
-  const [activity, setActivity] = useState<{ postId: string; amount: number; createdAt: string; kind: string }[]>([])
+  const [activity, setActivity] = useState<{ postId: string; amount: number; createdAt: string; kind: string }[]>()
+  const [activityFailed, setActivityFailed] = useState(false)
+  const remoteActivity = state.userId === id && canChat(id)
   useEffect(() => {
-    if (state.userId !== id || tab !== 'trades' || !canChat(id)) return
+    if (!remoteActivity) return
     const ctrl = new AbortController()
-    communityRequest<typeof activity>('/chat/history', 'GET', undefined, ctrl.signal)
-      .then(setActivity).catch(() => { if (!ctrl.signal.aborted) setHistoryFailed(true) })
+    communityRequest<NonNullable<typeof activity>>('/chat/history', 'GET', undefined, ctrl.signal)
+      .then(items => { if (!ctrl.signal.aborted) setActivity(items) })
+      .catch(() => { if (!ctrl.signal.aborted) setActivityFailed(true) })
     return () => ctrl.abort()
-  }, [id, state.userId, tab])
+  }, [id, remoteActivity])
   const [deleting, setDeleting] = useState<string>()
   const [deleteError, setDeleteError] = useState('')
   const [historyFailed, setHistoryFailed] = useState(false)
@@ -234,13 +237,15 @@ export function Profile({ id, tab, state, update, toggleLike, onLogout }: Screen
     }
   }
   const history = [
-    ...activity.map((a, index) => ({ id: 'deal-' + index, workId: 'market-' + a.postId,
+    ...(remoteActivity ? activity ?? [] : []).map((a, index) => ({ id: 'deal-' + index, workId: 'market-' + a.postId,
       price: a.amount, date: a.createdAt + '+09:00', type: a.kind })),
     ...state.transactions.filter(item => item.authorId === id),
   ]
 
   return <main id="main" className="wrap profile-page">
-    <ProfileSidebar member={member} works={works} state={state} update={update} onLogout={onLogout} />
+    <ProfileSidebar member={member} works={works} state={state} update={update} onLogout={onLogout}
+      bidWorkIds={history.filter(item => item.type === '입찰').map(item => item.workId)}
+      bidStatus={remoteActivity && !activity ? activityFailed ? 'error' : 'loading' : undefined} />
     <div className="profile-feed">
       <nav aria-label="프로필 메뉴">
         {own ? profileTabs.map(([key, label, Icon]) =>
@@ -267,7 +272,9 @@ export function Profile({ id, tab, state, update, toggleLike, onLogout }: Screen
         </li>)}</ul> : <EmptyMessage>작성한 댓글이 없습니다.</EmptyMessage>}
       </> : own && tab === 'trades' ? <>
         <h2>거래 내역</h2>
-        {historyFailed ? <p role="alert">거래 내역을 불러오지 못했습니다.</p> : history.length ? <ul className="entry-list">{history.map((item) => <li key={item.id}>
+        {remoteActivity && activityFailed ? <p role="alert">거래 내역을 불러오지 못했습니다.</p>
+          : remoteActivity && !activity ? <p role="status">거래 내역을 불러오는 중입니다.</p>
+          : history.length ? <ul className="entry-list">{history.map((item) => <li key={item.id}>
           <a href={`#/artwork/${item.workId}`} className="text-link">{state.works.find((work) => work.id === item.workId)?.title}</a>
           <p>{item.type} · <strong className="type-price">{won(item.price)}</strong> · {koreanTime(item.date)}</p>
         </li>)}</ul> : <EmptyMessage>구매 요청과 입찰 내역이 여기에 표시됩니다.</EmptyMessage>}
