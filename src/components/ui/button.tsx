@@ -55,7 +55,7 @@ function Button({
     paintKey?: string
   }) {
   const Comp = asChild ? Slot.Root : "button"
-  const painted = (variant === "default" || variant === "outline") && !size?.startsWith("icon")
+  const painted = !!paintKey
   const { layers, addPaint } = usePaint(paintKey)
 
   return (

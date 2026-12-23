@@ -79,15 +79,17 @@
   .auction-summary { padding: 14px; }
 }
 
-.market-actions .paint-button[data-variant=default], .market-confirm.paint-button[data-variant=default] {
+.market-actions [data-slot=button][data-variant=default], .market-confirm[data-variant=default] {
   background: var(--selection-ink);
   color: white;
 }
-.market-actions .paint-button[data-variant=outline] {
+.market-actions [data-slot=button][data-variant=outline] {
+  background: transparent;
+  box-shadow: none;
   color: var(--selection-ink);
   border: 1px solid currentColor;
 }
-.market-actions .paint-button[data-variant=default]:hover, .market-confirm.paint-button[data-variant=default]:hover {
+.market-actions [data-slot=button][data-variant=default]:hover, .market-confirm[data-variant=default]:hover {
   background: #78402e;
   text-decoration: none;
 }

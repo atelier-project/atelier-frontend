@@ -13,8 +13,8 @@
 .dark :is(.wordmark, .auth-story-logo) img { filter: invert(1) hue-rotate(180deg); }
 .dark .artistic-hero-image { filter: brightness(.48); }
 .dark :is(.art-card-text-cover, .post-gallery-text-only) { background: #302c2a; }
-.dark .market-actions .paint-button[data-variant=default], .dark .market-confirm.paint-button[data-variant=default] { color: #251b16; }
-.dark .market-actions .paint-button[data-variant=default]:hover, .dark .market-confirm.paint-button[data-variant=default]:hover { background: #ffd0ba; }
+.dark .market-actions [data-slot=button][data-variant=default], .dark .market-confirm[data-variant=default] { color: #251b16; }
+.dark .market-actions [data-slot=button][data-variant=default]:hover, .dark .market-confirm[data-variant=default]:hover { background: #ffd0ba; }
 .dark .artistic-hero-content { color: white; text-shadow: 0 1px 12px #0009; }
 .dark .artistic-hero-content [data-slot=button] { color: white; }
 .dark .market-field-row select { background: var(--muted); }
